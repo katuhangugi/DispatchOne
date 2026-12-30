@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DispatchOne 后台管理系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#1e293b}
+.top{height:56px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;padding:0 20px;gap:16px;position:sticky;top:0;z-index:10}
+.logo{font-weight:800;font-size:16px;letter-spacing:.2px}.logo span{color:#2563eb;font-weight:900}
+.search{flex:1;max-width:360px}
+.search input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;outline:none;font-size:12px}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.side{width:200px;background:#0f172a;color:#cbd5e1;padding:12px 8px}
+.side .group{font-size:10px;color:#64748b;margin:16px 0 6px 8px;letter-spacing:.6px;text-transform:uppercase}
+.side a{display:flex;align-items:center;padding:9px 10px;border-radius:6px;cursor:pointer;color:#cbd5e1;font-size:12px;margin-bottom:2px;text-decoration:none}
+.side a.active{background:#1e293b;color:#fff}
+.side a:hover{background:#1e293b}
+.main{flex:1;padding:16px;overflow:auto}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:12px}
+.h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.h h2{font-size:13px;font-weight:700;color:#0f172a}
+.btn{padding:6px 12px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn.success{background:#059669;color:#fff;border-color:#059669}
+.btn.ghost{background:#f8fafc;color:#334155}
+.badge{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;display:inline-block}
+.b-blue{background:#eff6ff;color:#2563eb;border:1px solid #dbeafe} .b-green{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0} .b-orange{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa} .b-gray{background:#f8fafc;color:#64748b;border:1px solid #e2e8f0}
+table{width:100%;border-collapse:collapse;font-size:12px} th,td{padding:9px 10px;border-bottom:1px solid #f1f5f9;text-align:left} th{background:#f8fafc;color:#475569;font-weight:600;white-space:nowrap;font-size:11px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.kpi .card{margin:0;padding:12px}
+.input,select{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;font-size:12px;width:100%;outline:none}
+.input:focus,select:focus{border-color:#2563eb}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border-left:3px solid #2563eb;background:#f8fafc;padding:8px 10px;font-size:11px;color:#334155;margin:8px 0}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.show{display:flex} .modal-box{background:#fff;border-radius:10px;width:760px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-head{padding:14px 16px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:14px 16px}
+.hidden{display:none}
+.small{font-size:11px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="top">
+<div class="logo">Dispatch<span>One</span> <span style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 6px;border-radius:4px;margin-left:8px;font-weight:600">V2.4</span></div>
+<div class="search"><input placeholder="搜索客户 / 地址 / 运单号 / 司机"></div>
+<div style="margin-left:auto;display:flex;gap:16px;align-items:center">
+<span style="font-size:11px;color:#059669">顺心同步正常 2秒前</span>
+<span style="font-size:12px">客服：王小美</span>
+<div style="width:28px;height:28px;background:#0f172a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px">美</div>
+</div>
+</div>
+<div class="layout">
+<div class="side">
+<div class="group">工作台</div>
+<a data-tab="kefu" class="active">我的开单</a>
+<a data-tab="dispatch">调度池</a>
+<div class="group">基础资料</div>
+<a data-tab="customer">客户/地址池</a>
+<a data-tab="vehicle">车辆监控</a>
+<div class="group">配置</div>
+<a data-tab="strategy">派工策略</a>
+<a data-tab="log">销账日志</a>
+<div style="margin-top:20px;padding:10px;background:#1e293b;border-radius:6px;font-size:11px;line-height:1.6;color:#94a3b8">
+<b style="color:#e2e8f0">V2.4 更新</b><br>
+发货人联动地址栏<br>
+子单可改提货地址<br>
+联系人选填<br>
+部分取货回池<br>
+双类型签收
+</div>
+</div>
+<div class="main">
+
+<div id="view-kefu">
+<div class="kpi">
+<div class="card"><div style="font-size:11px;color:#64748b">今日我开单</div><div style="font-size:20px;font-weight:700">18票</div><div style="font-size:11px"><span class="badge b-green">同步 18/18</span></div></div>
+<div class="card"><div style="font-size:11px;color:#64748b">待补地址</div><div style="font-size:20px;font-weight:700;color:#c2410c">3组</div><div style="font-size:11px">8票待处理</div></div>
+<div class="card"><div style="font-size:11px;color:#64748b">已派车</div><div style="font-size:20px;font-weight:700">10票</div><div style="font-size:11px">5组已推司机</div></div>
+<div class="card"><div style="font-size:11px;color:#64748b">部分回池</div><div style="font-size:20px;font-weight:700">2票</div><div style="font-size:11px;color:#c2410c">需重约</div></div>
+</div>
+<div class="card">
+<div class="h"><h2>我的今日开单批次 · 按客户归组 · 按可提货时间排序</h2><div style="display:flex;gap:8px"><button class="btn ghost">刷新同步</button><button class="btn primary">批量导入</button></div></div>
+<div class="note">顺心开单自动归组，发货人联动地址栏带出地址池，子单可单独改地址，联系人选填，直派司机。同一地址多票联动销账。</div>
+<div id="kefuGroups"></div>
+</div>
+</div>
+
+<div id="view-dispatch" class="hidden">
+<div class="card">
+<div class="h"><h2>调度池 · 按可提货日期排序</h2><div style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;color:#64748b">排序：今日可提 > 明日可提</span><button class="btn primary">智能排线</button></div></div>
+<div id="dispatchPool"></div>
+</div>
+</div>
+
+<div id="view-customer" class="hidden">
+<div class="card">
+<div class="h"><h2>客户/地址池 · 发货人联动地址栏</h2><button class="btn primary">新增地址</button></div>
+<table><thead><tr><th>发货人</th><th>联动地址栏（地址池匹配）</th><th>联系人 <span style="font-weight:400;color:#94a3b8">选填</span></th><th>高德定位</th><th>操作</th></tr></thead><tbody id="custTbody"></tbody></table>
+</div>
+</div>
+
+<div id="view-vehicle" class="hidden"><div class="card"><h2>车辆监控</h2><div style="height:300px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#64748b">地图：实时位置 · 12在线 · 3离线</div></div></div>
+<div id="view-strategy" class="hidden"><div class="card"><h2>派工策略</h2><table><thead><tr><th>优先级</th><th>策略</th><th>类型</th><th>绑定</th><th>自动派</th></tr></thead><tbody><tr><td><span class="badge b-blue">P0</span></td><td>客户固定-大客户</td><td>客户固定</td><td>张三物流 → 王师傅/李师傅</td><td><span class="badge b-green">自动派</span></td></tr><tr><td><span class="badge b-blue">P0</span></td><td>地址固定-建材市场</td><td>地址固定</td><td>十八里河A区 → 赵师傅</td><td><span class="badge b-green">自动派</span></td></tr></tbody></table></div></div>
+<div id="view-log" class="hidden"><div class="card"><h2>销账日志 · 联动同步</h2><table><thead><tr><th>时间</th><th>地址</th><th>运单</th><th>司机</th><th>结果</th><th>剩余处理</th></tr></thead><tbody id="logTbody"></tbody></table></div></div>
+
+</div>
+</div>
+
+<div class="modal" id="groupModal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">补录地址 · 子单可改地址</h3><span style="cursor:pointer" onclick="closeModal()">✕</span></div><div class="modal-body" id="modalBody"></div></div></div>
+
+<script>
+const groups=[
+{id:'G01', cust:'张三物流', phone:'138****1234', count:3, date:'2026-08-30', timeLabel:'今日可提 10:00前', timeType:'today', weight:'2.3吨', status:'待补地址', addr:'经三路15号 鑫苑金融广场', contact:'张总', waybills:[
+{no:'SXJD20260830015', w:'0.8吨', addr:'经三路15号', pool:['经三路15号(默认)','经三路20号','文化路1号']},
+{no:'SXJD20260830016', w:'1.0吨', addr:'经三路15号', pool:['经三路15号(默认)','经三路20号']},
+{no:'SXJD20260830018', w:'0.5吨', addr:'经三路15号', pool:['经三路15号(默认)','文化路1号']},
+]},
+{id:'G02', cust:'建业建材', phone:'135****8899', count:2, date:'2026-08-31', timeLabel:'明日可提 09:00-11:00', timeType:'tomorrow', weight:'1.1吨', status:'已自动填充', addr:'十八里河A区12号', waybills:[
+{no:'SXJD20260830016', w:'0.6吨', addr:'十八里河A区12号', pool:['A区12号','B区3号']},
+{no:'SXJD20260830017', w:'0.5吨', addr:'十八里河B区3号', pool:['A区12号','B区3号']},
+]},
+];
+function renderKefu(){
+ document.getElementById('kefuGroups').innerHTML=groups.map(g=>`
+ <div style="border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:10px 0;background:${g.timeType==='today'?'#fffbeb':'#fff'}">
+ <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+ <div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+ <b style="font-size:13px">${g.cust} | ${g.phone} | ${g.count}票 | ${g.weight}</b>
+ <span class="badge ${g.timeType==='today'?'b-orange':'b-blue'}" style="font-size:11px">${g.timeLabel}</span>
+ <span class="badge ${g.status==='待补地址'?'b-orange':'b-green'}">${g.status}</span>
+ </div>
+ <div style="font-size:11px;color:#64748b;margin-top:4px">运单：${g.waybills.map(w=>w.no).join(', ')} | 默认地址：${g.addr} | 联系人：${g.contact} <span style="color:#94a3b8">选填</span></div>
+ </div>
+ <div><button class="btn primary" onclick="openGroup('${g.id}')">补地址并派车</button></div>
+ </div>
+ <div style="margin-top:10px">
+ <div style="font-size:11px;font-weight:600;margin-bottom:6px">子订单明细 · 每行可单独变更提货地址 <span style="font-weight:400;color:#64748b">（发货人联动地址栏匹配）</span></div>
+ <table><thead><tr><th>运单号</th><th>重量</th><th>提货地址 可手动修改</th><th>发货人联动地址栏</th></tr></thead><tbody>
+ ${g.waybills.map(w=>`<tr><td>${w.no}</td><td>${w.w}</td><td><select class="input"><option>${w.addr}</option>${w.pool.map(p=>`<option>${p}</option>`).join('')}<option>— 手动输入新地址 —</option></select></td><td><span style="font-size:11px">联动 ${g.cust}地址池 ${w.pool.length}个地址 匹配</span></td></tr>`).join('')}
+ </tbody></table>
+ </div>
+ </div>`).join('');
+}
+renderKefu();
+const dispatchData=[
+{date:'2026-08-30', label:'今日可提', type:'today', cust:'张三物流', addr:'经三路15号', count:1, weight:'0.5吨', status:'部分未提 回池', reason:'客户无货 1票', reschedule:'2026-08-31 09:00可提'},
+{date:'2026-08-30', label:'今日可提', type:'today', cust:'大张超市(师范店)', addr:'师范路10号', count:1, weight:'200公斤 10件', status:'待派'},
+{date:'2026-08-31', label:'明日可提', type:'tomorrow', cust:'建业建材', addr:'十八里河A区', count:2, weight:'1.1吨', status:'待派'},
+];
+function renderDispatch(){
+ document.getElementById('dispatchPool').innerHTML=`
+ <table><thead><tr><th>可提货日期</th><th>客户/地址</th><th>票数/重量</th><th>状态</th><th>操作</th></tr></thead><tbody>
+ ${dispatchData.map(d=>`<tr style="${d.type==='today'?'background:#fffbeb':''}"><td><span class="badge ${d.type==='today'?'b-orange':d.type==='tomorrow'?'b-blue':'b-gray'}">${d.label} ${d.date}</span>${d.reschedule?`<br><span style="font-size:11px;color:#c2410c">重约: ${d.reschedule}</span>`:''}</td><td><b>${d.cust}</b><br><span style="font-size:11px;color:#64748b">${d.addr}</span></td><td>${d.count}票<br><span style="font-size:11px">${d.weight}</span></td><td><span class="badge ${d.status.includes('回池')?'b-orange':'b-blue'}">${d.status}</span>${d.reason?`<br><span style="font-size:11px;color:#c2410c">${d.reason}</span>`:''}</td><td><button class="btn primary">指派司机</button></td></tr>`).join('')}
+ </tbody></table>
+ <div class="note">首页醒目：今日可提用浅黄背景高亮，按日期排序防重复。同一地址多票：已扫2票销账隐藏，剩余1票回池标注原因+重约时间。</div>`;
+}
+renderDispatch();
+const custData=[
+{cust:'张三物流', pool:'3个地址 [经三路15号(默认) | 经三路20号 | 文化路1号]', link:'经三路15号(常用) 匹配度92% 切换', contact:'张总 选填', gao:'已定位 92分'},
+{cust:'建业建材', pool:'2个地址 [A区12号 | B区3号]', link:'A区12号(常用) 匹配度88%', contact:'赵老板 选填', gao:'已定位 88分'},
+];
+function renderCust(){
+ document.getElementById('custTbody').innerHTML=custData.map(c=>`<tr><td><b>${c.cust}</b></td><td>${c.pool}<br><b>联动地址栏：</b>${c.link}</td><td>${c.contact}<br><span style="font-size:10px;color:#94a3b8">可选，不必填</span></td><td><span class="badge b-green">${c.gao}</span></td><td><button class="btn">编辑</button></td></tr>`).join('');
+}
+renderCust();
+const logs=[
+{time:'10:52 王师傅', addr:'经三路15号 张三物流', waybill:'SXJD015,SXJD016 已扫', result:'2票销账 网页不再显示', remain:'剩余1票 SXJD018 未提 客户无货 重约08-31 09:00 回池'},
+{time:'11:10 李师傅', addr:'师范路 大张超市', waybill:'DP001', result:'正常签收 拍照留痕', remain:'任务消失'},
+];
+function renderLog(){
+ document.getElementById('logTbody').innerHTML=logs.map(l=>`<tr><td>${l.time}</td><td>${l.addr}</td><td>${l.waybill}</td><td>${l.result}</td><td>${l.remain}</td><td></td></tr>`).join('');
+}
+renderLog();
+function openGroup(id){
+ const g=groups.find(x=>x.id===id);
+ document.getElementById('modalBody').innerHTML=`
+ <div class="note">1 发货人联动地址栏 2 子单可改地址 3 联系人选填</div>
+ <div class="grid2">
+ <div><label style="font-size:11px">发货人</label><div style="padding:6px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc">${g.cust}</div></div>
+ <div><label style="font-size:11px">联动地址栏（地址池匹配）</label><select class="input"><option>${g.addr}(默认)</option><option>经三路20号</option><option>文化路1号</option></select><div style="font-size:10px;color:#64748b;margin-top:2px">匹配3个地址，常用地址自动带出</div></div>
+ </div>
+ <div class="grid2" style="margin-top:10px">
+ <div><label style="font-size:11px">提货地址</label><input class="input" value="${g.addr}"></div>
+ <div><label style="font-size:11px">联系人 <span style="color:#94a3b8">选填</span></label><input class="input" placeholder="选填，可不填" value="${g.contact}"></div>
+ </div>
+ <div style="margin-top:12px"><b style="font-size:11px">子订单明细 · 每行可单独变更提货地址</b>
+ <table style="margin-top:6px"><thead><tr><th>子订单</th><th>重量</th><th>提货地址 可手动修改</th><th>联动地址栏</th></tr></thead><tbody>
+ ${g.waybills.map(w=>`<tr><td>${w.no}</td><td>${w.w}</td><td><select class="input"><option>${w.addr}</option>${w.pool.map(p=>`<option>${p}</option>`).join('')}<option>— 手动输入 —</option></select></td><td><span style="font-size:11px">联动 ${g.cust}地址池</span></td></tr>`).join('')}
+ </tbody></table>
+ </div>
+ <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px"><button class="btn" onclick="closeModal()">仅保存进调度池</button><button class="btn primary" onclick="closeModal()">保存并推送司机</button></div>
+ `;
+ document.getElementById('groupModal').classList.add('show');
+}
+function closeModal(){ document.getElementById('groupModal').classList.remove('show'); }
+document.querySelectorAll('.side a').forEach(a=>{
+ a.addEventListener('click',()=>{
+   document.querySelectorAll('.side a').forEach(x=>x.classList.remove('active')); a.classList.add('active');
+   const tab=a.dataset.tab; document.querySelectorAll('[id^=view-]').forEach(v=>v.classList.add('hidden')); document.getElementById('view-'+tab).classList.remove('hidden');
+ });
+});
+</script>
+</body>
+</html>

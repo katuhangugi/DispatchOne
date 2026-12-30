@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: dispatchone_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: dispatchone
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Ngugi1710
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: dispatchone_api
+    restart: always
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://postgres:Ngugi1710@db:5432/dispatchone
+      - AMAP_KEY=your_amap_api_key_here
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:

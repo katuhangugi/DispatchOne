@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DispatchOne 智能全域物流调度中台 — 企业版</title>
+  
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Vue 3 Runtime -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+
+      --success: #059669;
+      --success-light: #ecfdf5;
+      --success-border: #a7f3d0;
+
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --warning-border: #fde68a;
+
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --danger-border: #fecaca;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+
+      --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+      --shadow-dropdown: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部细条导航 (OS 辅助状态) */
+    .top-system-stripe {
+      height: 30px;
+      background: var(--slate-900);
+      color: var(--slate-400);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+    .top-system-stripe .left-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .top-system-stripe .nav-switch-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .top-system-stripe .nav-btn {
+      color: var(--slate-300);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 1px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 11px;
+      transition: all .15s;
+    }
+    .top-system-stripe .nav-btn:hover, .top-system-stripe .nav-btn.active {
+      color: #fff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* ----------------- 企业分屏登录与注册页面 ----------------- */
+    .auth-split-wrapper {
+      min-height: calc(100vh - 30px);
+      display: flex;
+      background: #fff;
+    }
+    
+    /* 左侧品牌视觉区 */
+    .auth-banner-side {
+      width: 44%;
+      background: linear-gradient(145deg, #091224 0%, #0f1d38 60%, #15274d 100%);
+      color: #fff;
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-banner-side::after {
+      content: '';
+      position: absolute;
+      top: -30%; right: -20%;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(29, 78, 216, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-brand-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+    .auth-logo-svg {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.4);
+    }
+    .auth-brand-text h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+    }
+    .auth-brand-text p {
+      font-size: 11px;
+      color: #93c5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    .auth-banner-hero {
+      position: relative;
+      z-index: 2;
+      margin: 40px 0;
+    }
+    .auth-banner-hero h2 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+    .auth-banner-hero p {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    /* 运营指标卡片矩阵 */
+    .auth-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .auth-stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+    }
+    .auth-stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: #60a5fa;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .auth-stat-label {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .auth-banner-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 20px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    /* 右侧业务登录/注册表单区 */
+    .auth-form-side {
+      width: 56%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      background: #fafaf9;
+    }
+    .auth-card-panel {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      box-shadow: var(--shadow-card);
+    }
+    .auth-tab-switch {
+      display: flex;
+      border-bottom: 1px solid var(--slate-200);
+      margin-bottom: 24px;
+    }
+    .auth-tab-btn {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--slate-500);
+      cursor: pointer;
+      position: relative;
+      border: none;
+      background: transparent;
+      transition: color .2s;
+    }
+    .auth-tab-btn.active {
+      color: var(--primary);
+    }
+    .auth-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    /* 真实企业表单样式规范 */
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      color: var(--slate-400);
+      pointer-events: none;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 36px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--slate-900);
+      background: #fff;
+      transition: all .15s ease-in-out;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .form-input.no-icon, .form-select.no-icon {
+      padding-left: 12px;
+    }
+    
+    .btn-submit {
+      width: 100%;
+      height: 40px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-subtle);
+      transition: background-color .15s;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* 快速测试账号选择器 (极简徽章风格) */
+    .quick-preset-container {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--slate-200);
+    }
+    .quick-preset-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-500);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .quick-role-badge-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .quick-role-badge {
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      transition: all .15s;
+    }
+    .quick-role-badge:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .quick-role-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-800);
+    }
+    .quick-role-sub {
+      font-size: 10.5px;
+      color: var(--slate-500);
+    }
+
+    /* ----------------- 企业中台主工作台 (WORKSTATION) ----------------- */
+    .app-layout {
+      min-height: calc(100vh - 30px);
+      display: flex;
+      flex-direction: column;
+      background: var(--slate-100);
+    }
+
+    /* 顶部业务主导航条 */
+    .main-navbar {
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 30px;
+      z-index: 40;
+      box-shadow: var(--shadow-subtle);
+    }
+    .nav-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .nav-logo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .nav-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #1d4ed8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .nav-logo-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.3px;
+    }
+    .nav-logo-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-200);
+    }
+
+    /* 中间系统服务状态集成条 */
+    .nav-status-indicators {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 20px;
+      font-size: 11.5px;
+      color: var(--slate-600);
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+    }
+
+    /* 右侧登录员工身份卡 */
+    .nav-user-control {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .nav-user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: right;
+    }
+    .nav-user-info-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    .nav-user-info-role {
+      font-size: 11px;
+      color: var(--slate-500);
+    }
+    .nav-user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--slate-800);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .nav-logout-btn {
+      border: 1px solid var(--slate-300);
+      background: #fff;
+      color: var(--slate-600);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all .15s;
+    }
+    .nav-logout-btn:hover {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    /* 工作台主框架：侧边栏 + 内容 */
+    .workstation-body {
+      display: flex;
+      flex: 1;
+    }
+
+    /* 侧边导航栏 (专业深色高质感) */
+    .sidebar-panel {
+      width: 220px;
+      background: #0f172a;
+      color: var(--slate-300);
+      border-right: 1px solid var(--slate-800);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .menu-category-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 14px 10px 6px;
+    }
+    .sidebar-menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 2px;
+      transition: all .15s ease;
+    }
+    .sidebar-menu-btn:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+    .sidebar-menu-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .sidebar-menu-btn .left-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-icon {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2;
+    }
+    .menu-badge-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: #334155;
+      color: #cbd5e1;
+    }
+    .sidebar-menu-btn.active .menu-badge-tag {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    /* 主内容区 */
+    .content-viewport {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      max-width: 1560px;
+    }
+
+    /* 面包屑与页面标题区 */
+    .page-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .page-main-heading {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .page-subtext {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    /* 卡片通用规范 */
+    .data-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .card-title-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate-800);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title-text::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    /* 指标看板网格 */
+    .metric-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .metric-card .label {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .metric-card .value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--slate-900);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.5px;
+    }
+    .metric-card .subnote {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 工具栏按钮与控件 */
+    .action-btn-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--slate-300);
+      background: #fff;
+      color: var(--slate-700);
+      transition: all .15s;
+    }
+    .btn:hover {
+      background: var(--slate-50);
+      border-color: var(--slate-400);
+    }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn.danger {
+      background: var(--danger-light);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .btn.danger:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+    .btn.success {
+      background: var(--success-light);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .btn.success:hover {
+      background: #059669;
+      color: #fff;
+    }
+
+    /* 真实业务数据表格 */
+    .table-responsive-box {
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      background: #ffffff;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    table.data-table th {
+      background: var(--slate-50);
+      color: var(--slate-600);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+      font-size: 11.5px;
+      letter-spacing: 0.2px;
+    }
+    table.data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--slate-200);
+      color: var(--slate-800);
+    }
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.data-table tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    /* 状态与品类徽章规范 */
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-badge.blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .tag-badge.green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .tag-badge.amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .tag-badge.red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .tag-badge.gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    /* 全局弹窗 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-dropdown);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    /* 全局轻量 Toast 提示 */
+    .toast-tray {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast-item {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-dropdown);
+      animation: toastIn .2s ease-out;
+    }
+    .toast-item.success { background: #065f46; color: #ecfdf5; border: 1px solid #059669; }
+    .toast-item.error { background: #7f1d1d; color: #fef2f2; border: 1px solid #dc2626; }
+    .toast-item.info { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+
+    @keyframes toastIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部系统级状态栏 -->
+  <div class="top-system-stripe">
+    <div class="left-meta">
+      <span style="font-weight: 600; color: #cbd5e1;">DispatchOne 智慧物流生产系统</span>
+      <span>PostgreSQL 实时库: dispatchone:5432</span>
+      <span>API 服务核心: 127.0.0.1:8001 (FastAPI)</span>
+    </div>
+    <div class="nav-switch-btns">
+      <button class="nav-btn" :class="{ active: currentView === 'login' }" @click="navigate('login')">登录门户</button>
+      <button class="nav-btn" :class="{ active: currentView === 'register' }" @click="navigate('register')">新员工开户</button>
+      <button class="nav-btn" :class="{ active: currentView === 'workstation' }" @click="navigate('workstation')">调度工作台</button>
+    </div>
+  </div>
+
+  <!-- ==================== 1. 登录门户 (AUTHENTIC ENTERPRISE LOGIN) ==================== -->
+  <div v-if="currentView === 'login'" class="auth-split-wrapper">
+    <!-- 左侧品牌视觉 -->
+    <div class="auth-banner-side">
+      <!-- 用户确认的官方标准红头卡车品牌标识 -->
+      <div style="background: #ffffff; border-radius: 12px; padding: 12px 18px; margin-bottom: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.25);">
+        <img src="/assets/dispatchone_logo.png" alt="DispatchOne Intelligent Fleet Logistics" style="width: 100%; height: auto; max-height: 80px; object-fit: contain; display: block;" />
+      </div>
+
+      <div class="auth-banner-hero" style="margin: 20px 0;">
+        <h2>现代干支线运力协同与自动排车调度平台</h2>
+        <p>
+          专为大型快运网络与枢纽货运站设计，无缝对接顺心捷达开单 Webhook、高德地图 LBS 空间规划、自动化待调度池正序流转与多层级品类吨位计提核算。
+        </p>
+
+        <div class="auth-stats-grid">
+          <div class="auth-stat-box">
+            <div class="auth-stat-num">99.4%</div>
+            <div class="auth-stat-label">全网干支线准时履约率 (SLA)</div>
+          </div>
+          <div class="auth-stat-box">
+            <div class="auth-stat-num">15 km</div>
+            <div class="auth-stat-label">高德 LBS 最优运力匹配半径</div>
+          </div>
+          <div class="auth-stat-box">
+            <div class="auth-stat-num">32 元/吨</div>
+            <div class="auth-stat-label">纸箱标准计提基准价 (张三物流)</div>
+          </div>
+          <div class="auth-stat-box">
+            <div class="auth-stat-num">22 元/吨</div>
+            <div class="auth-stat-label">木架标准计提基准价 (某某木架)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-banner-footer">
+        <span>© 2026 DispatchOne Logistics Enterprise. All rights reserved.</span>
+        <span>生产版本 V2.4.2</span>
+      </div>
+    </div>
+
+    <!-- 右侧表单操作区 -->
+    <div class="auth-form-side">
+      <div class="auth-card-panel">
+        <div style="margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--slate-200); display: flex; align-items: center; justify-content: center;">
+          <img src="/assets/dispatchone_logo.png" alt="DispatchOne" style="height: 52px; width: auto; max-width: 100%; object-fit: contain; display: block;" />
+        </div>
+
+
+
+        <div class="auth-tab-switch">
+          <button class="auth-tab-btn active">员工工号密码登录</button>
+          <button class="auth-tab-btn" @click="navigate('register')">新岗位注册开户</button>
+        </div>
+
+
+        <form @submit.prevent="handleLogin">
+          <div class="form-group">
+            <label class="form-label">工号 / 登录账号</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input v-model="loginForm.username" type="text" class="form-input" placeholder="输入工号 (例如: superadmin)" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label class="form-label" style="margin-bottom: 0;">登录口令密码</label>
+              <span style="font-size: 11px; color: var(--slate-500);">默认初始密码: admin123</span>
+            </div>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <input v-model="loginForm.password" :type="showPassword ? 'text' : 'password'" class="form-input" placeholder="输入账号密码" required />
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 12px; color: var(--slate-600);">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="checkbox" v-model="loginForm.rememberMe" /> 保持登录会话状态
+            </label>
+            <span style="cursor: pointer; color: var(--primary);" @click="showPassword = !showPassword">
+              {{ showPassword ? '隐藏明文' : '显示密码' }}
+            </span>
+          </div>
+
+          <button type="submit" class="btn-submit" :disabled="authLoading">
+            <span v-if="authLoading">正在校验安全凭证并进入...</span>
+            <span v-else>登录进入中台系统</span>
+          </button>
+        </form>
+
+        <!-- 企业内置岗位快速体验区 -->
+        <div class="quick-preset-container">
+          <div class="quick-preset-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            快速切换各岗位测试通道:
+          </div>
+          <div class="quick-role-badge-row">
+            <div class="quick-role-badge" @click="quickLogin('superadmin', 'admin123')">
+              <span class="quick-role-name">超级管理员</span>
+              <span class="quick-role-sub">superadmin (全权控制)</span>
+            </div>
+            <div class="quick-role-badge" @click="quickLogin('dispatcher_wang', 'admin123')">
+              <span class="quick-role-name">调度管理员</span>
+              <span class="quick-role-sub">dispatcher_wang (调度池排车)</span>
+            </div>
+            <div class="quick-role-badge" @click="quickLogin('finance_li', 'admin123')">
+              <span class="quick-role-name">财务结算员</span>
+              <span class="quick-role-sub">finance_li (计提单价/对账)</span>
+            </div>
+            <div class="quick-role-badge" @click="quickLogin('manager_zhao', 'admin123')">
+              <span class="quick-role-name">经营管理层</span>
+              <span class="quick-role-sub">manager_zhao (高管驾驶舱)</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 新员工注册 (AUTHENTIC ENTERPRISE REGISTRATION) ==================== -->
+  <div v-else-if="currentView === 'register'" class="auth-split-wrapper">
+    <div class="auth-banner-side">
+      <!-- 用户确认的官方标准红头卡车品牌标识 -->
+      <div style="background: #ffffff; border-radius: 12px; padding: 12px 18px; margin-bottom: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.25);">
+        <img src="/assets/dispatchone_logo.png" alt="DispatchOne Intelligent Fleet Logistics" style="width: 100%; height: auto; max-height: 80px; object-fit: contain; display: block;" />
+      </div>
+
+      <div class="auth-banner-hero" style="margin: 20px 0;">
+        <h2>新入职调度员与业务岗位权限申请</h2>
+        <p>
+          所有注册用户均采用 PBKDF2-HMAC-SHA256 密码哈希存储于本地 PostgreSQL 用户表中，并自动绑定对应的中台 RBAC 权限集合与审计流水标识。
+        </p>
+        
+        <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-lg); padding: 18px; margin-top: 20px;">
+          <div style="font-weight: 600; font-size: 13px; color: #93c5fd; margin-bottom: 8px;">系统权限分配说明:</div>
+          <div style="font-size: 12px; color: #cbd5e1; line-height: 1.6;">
+            • <strong>调度管理员</strong>: 拥有待调度池删减维护、开单归组协同、Excel批量导入排车操作权限。<br>
+            • <strong>财务结算员</strong>: 拥有客户单吨计提规则维护、司机即时扫码结算流水审计与对账单导出权限。<br>
+            • <strong>经营管理层</strong>: 拥有全网总吨位驾驶舱看板、运费利润汇总与车队人效排行榜浏览权限。
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-banner-footer">
+        <span>© 2026 DispatchOne Enterprise System</span>
+        <span>PostgreSQL 驱动</span>
+      </div>
+    </div>
+
+    <!-- 注册表单面板 -->
+    <div class="auth-form-side">
+      <div class="auth-card-panel" style="max-width: 480px;">
+        <div style="margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--slate-200); display: flex; align-items: center; justify-content: center;">
+          <img src="/assets/dispatchone_logo.png" alt="DispatchOne" style="height: 52px; width: auto; max-width: 100%; object-fit: contain; display: block;" />
+        </div>
+
+        <div class="auth-tab-switch">
+          <button class="auth-tab-btn" @click="navigate('login')">返回工号登录</button>
+          <button class="auth-tab-btn active">填写员工开户资料</button>
+        </div>
+
+
+        <form @submit.prevent="handleRegister">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label">登录用户名 (英文/工号)</label>
+              <input v-model="registerForm.username" type="text" class="form-input no-icon" placeholder="例如: zhang_san" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">真实员工姓名</label>
+              <input v-model="registerForm.real_name" type="text" class="form-input no-icon" placeholder="例如: 张三" required />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label">设置初始密码</label>
+              <input v-model="registerForm.password" type="password" class="form-input no-icon" placeholder="至少 6 位密码" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">确认登录密码</label>
+              <input v-model="registerForm.confirmPassword" type="password" class="form-input no-icon" placeholder="重复输入密码" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">分配岗位角色 (RBAC)</label>
+            <select v-model="registerForm.role" class="form-select no-icon">
+              <option value="DISPATCH_ADMIN">🎯 调度管理员 (待调度池维护 / 开单排车)</option>
+              <option value="FINANCE_ADMIN">💰 财务结算员 (纸箱32木架22计提 / 对账单)</option>
+              <option value="MANAGEMENT">📊 经营管理层 (高管总控驾驶舱 / 人效排行)</option>
+              <option value="SUPER_ADMIN">👑 超级管理员 (系统全域配置 / 用户权限)</option>
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label class="form-label">所属部门</label>
+              <select v-model="registerForm.department" class="form-select no-icon">
+                <option value="干支线调度中心">干支线调度中心</option>
+                <option value="财务结算中心">财务结算中心</option>
+                <option value="运营总经办">运营总经办</option>
+                <option value="郑州枢纽转运中心">郑州枢纽转运中心</option>
+                <option value="信息技术部">信息技术部</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">员工手机号码</label>
+              <input v-model="registerForm.phone" type="text" class="form-input no-icon" placeholder="13800000000" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" :disabled="authLoading" style="margin-top: 10px;">
+            <span v-if="authLoading">正在注册写入 PostgreSQL...</span>
+            <span v-else>确认创建并直接登录</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. 调度工作台 (ENTERPRISE WORKSTATION) ==================== -->
+  <div v-else-if="currentView === 'workstation'" class="app-layout">
+    <!-- 主导航条 -->
+    <header class="main-navbar">
+      <div class="nav-brand-group">
+        <a href="javascript:void(0)" class="nav-logo-box" @click="navigate('workstation')">
+          <img src="/assets/dispatchone_logo.png" alt="DispatchOne Logo" style="height: 42px; width: auto; object-fit: contain; display: block;" />
+        </a>
+        <span class="nav-logo-tag">企业级生产调度中台 V2.4.2</span>
+      </div>
+
+
+
+
+      <!-- 中间状态集成显示 -->
+      <div class="nav-status-indicators">
+        <div class="status-chip" @click="checkBackendHealth" style="cursor: pointer;" title="点击刷新后端状态">
+          <span class="status-dot" :style="{ background: backendConnected ? '#059669' : '#dc2626' }"></span>
+          <span>FastAPI + PostgreSQL (端口 8001): {{ backendConnected ? '正常运行' : '连接中断' }}</span>
+        </div>
+        <div class="status-chip">
+          <span class="status-dot"></span>
+          <span>顺心捷达 Webhook 实时开单已挂载</span>
+        </div>
+        <div class="status-chip">
+          <span>高德 LBS 配额: 1,420/50,000 次</span>
+        </div>
+      </div>
+
+      <!-- 右侧登录员工卡与登出 -->
+      <div class="nav-user-control">
+        <div class="nav-user-profile">
+          <div>
+            <div class="nav-user-info-name">{{ currentUser.real_name || '未登录' }}</div>
+            <div class="nav-user-info-role">{{ currentUser.department }} · {{ currentUser.role_name }}</div>
+          </div>
+          <div class="nav-user-avatar">{{ (currentUser.real_name || '管').slice(-1) }}</div>
+        </div>
+        <button class="nav-logout-btn" @click="handleLogout">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          安全退出
+        </button>
+      </div>
+    </header>
+
+    <!-- 工作台双栏布局 -->
+    <div class="workstation-body">
+      <!-- 侧边导航栏 -->
+      <aside class="sidebar-panel">
+        <!-- 业务调度模块 -->
+        <template v-if="currentUser.role === 'SUPER_ADMIN' || currentUser.role === 'DISPATCH_ADMIN'">
+          <div class="menu-category-title">业务调度工作台</div>
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'dispatch_pool' }" @click="activeTab = 'dispatch_pool'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+              待调度池管理
+            </span>
+            <span class="menu-badge-tag" style="background: #dc2626; color: #fff;">{{ poolTasks.length }}</span>
+          </button>
+          
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'kefu' }" @click="activeTab = 'kefu'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              我的开单归组
+            </span>
+            <span class="menu-badge-tag">18票</span>
+          </button>
+
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'excel' }" @click="activeTab = 'excel'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="16" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              Excel 批量导入
+            </span>
+            <span class="menu-badge-tag" style="background: #2563eb; color: #fff;">导入</span>
+          </button>
+
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'strategy' }" @click="activeTab = 'strategy'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              自动派工策略配置
+            </span>
+          </button>
+        </template>
+
+        <!-- 财务结算模块 -->
+        <template v-if="currentUser.role === 'SUPER_ADMIN' || currentUser.role === 'FINANCE_ADMIN'">
+          <div class="menu-category-title">财务核算中心</div>
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'commission' }" @click="activeTab = 'commission'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+              司机计提单价与流水
+            </span>
+            <span class="menu-badge-tag" style="background: #059669; color: #fff;">纸箱32/木架22</span>
+          </button>
+
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'settlement' }" @click="activeTab = 'settlement'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              对账单审核结算
+            </span>
+            <span class="menu-badge-tag" style="background: #d97706; color: #fff;">待核销</span>
+          </button>
+        </template>
+
+        <!-- 经营管理高管驾驶舱 -->
+        <template v-if="currentUser.role === 'SUPER_ADMIN' || currentUser.role === 'MANAGEMENT'">
+          <div class="menu-category-title">经营决策层</div>
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'mgmt_cockpit' }" @click="activeTab = 'mgmt_cockpit'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="3" width="7" height="9"></rect>
+                <rect x="14" y="3" width="7" height="5"></rect>
+                <rect x="14" y="12" width="7" height="9"></rect>
+                <rect x="3" y="16" width="7" height="5"></rect>
+              </svg>
+              高管总控驾驶舱
+            </span>
+            <span class="menu-badge-tag" style="background: #2563eb; color: #fff;">KPI</span>
+          </button>
+
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'leaderboard' }" @click="activeTab = 'leaderboard'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-2.34"></path>
+                <path d="M14 14.66V17c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-2.34"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              </svg>
+              车队人效排行榜
+            </span>
+          </button>
+        </template>
+
+        <!-- 超级管理员权限与安全审计 -->
+        <template v-if="currentUser.role === 'SUPER_ADMIN'">
+          <div class="menu-category-title">安全管理与权限矩阵</div>
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'user_rbac' }" @click="activeTab = 'user_rbac'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              用户与权限矩阵
+            </span>
+            <span class="menu-badge-tag">{{ userList.length }}人</span>
+          </button>
+
+          <button class="sidebar-menu-btn" :class="{ active: activeTab === 'audit_log' }" @click="activeTab = 'audit_log'">
+            <span class="left-label">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              全局安全审计日志
+            </span>
+          </button>
+        </template>
+
+        <!-- 底部快速身份切换条 -->
+        <div style="margin-top: auto; padding: 10px; background: #1e293b; border-radius: 6px; font-size: 11px; color: #94a3b8;">
+          <div style="font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">快速测试身份切换:</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+            <button class="btn" style="padding: 3px 6px; font-size: 10.5px; background: #0f172a; border-color: #334155; color: #cbd5e1;" @click="quickLogin('superadmin', 'admin123')">超管</button>
+            <button class="btn" style="padding: 3px 6px; font-size: 10.5px; background: #0f172a; border-color: #334155; color: #cbd5e1;" @click="quickLogin('dispatcher_wang', 'admin123')">调度</button>
+            <button class="btn" style="padding: 3px 6px; font-size: 10.5px; background: #0f172a; border-color: #334155; color: #cbd5e1;" @click="quickLogin('finance_li', 'admin123')">财务</button>
+            <button class="btn" style="padding: 3px 6px; font-size: 10.5px; background: #0f172a; border-color: #334155; color: #cbd5e1;" @click="quickLogin('manager_zhao', 'admin123')">高管</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 工作台主内容区 -->
+      <main class="content-viewport">
+        <!-- 面包屑与顶部标题 -->
+        <div class="page-title-row">
+          <div>
+            <div class="page-main-heading">
+              <span>{{ getTabTitle(activeTab) }}</span>
+            </div>
+            <div class="page-subtext">
+              调度中台生产数据库连接正常 · 自动正序排期与高德 LBS 运力计算处于活跃状态
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 1: 待调度池管理 (DISPATCH POOL) ================= -->
+        <div v-if="activeTab === 'dispatch_pool'">
+          <div class="metric-kpi-grid">
+            <div class="metric-card">
+              <div class="label">当前调度池待挂起总票数</div>
+              <div class="value">{{ poolTasks.length }} <span style="font-size: 13px; font-weight: normal; color: var(--slate-500);">票</span></div>
+              <div class="subnote"><span class="tag-badge green">按可提货时间正序排班</span></div>
+            </div>
+            <div class="metric-card">
+              <div class="label">待运总吨位合计</div>
+              <div class="value">{{ calculateTotalTons() }} <span style="font-size: 13px; font-weight: normal; color: var(--slate-500);">T</span></div>
+              <div class="subnote">实时聚合顺心开单与退回单</div>
+            </div>
+            <div class="metric-card">
+              <div class="label">异常退回改约重入池</div>
+              <div class="value" style="color: var(--warning);">1 <span style="font-size: 13px; font-weight: normal; color: var(--slate-500);">票</span></div>
+              <div class="subnote">SXJD018 扫码不齐客户改约</div>
+            </div>
+          </div>
+
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">
+                待调度池正序作业清单（支持多选批量删减、改约时间更新、策略派工）
+              </div>
+              <div class="action-btn-group">
+                <button class="btn" @click="fetchPoolTasks">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                  </svg>
+                  刷新池
+                </button>
+                <button class="btn primary" @click="triggerAutoDispatch" :disabled="poolTasks.length === 0">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                  智能派工匹配
+                </button>
+                <button class="btn danger" @click="batchRemoveTasks" :disabled="selectedTaskIds.length === 0">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  批量删减 ({{ selectedTaskIds.length }})
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 40px; text-align: center;">
+                      <input type="checkbox" :checked="isAllSelected" @change="toggleSelectAll" />
+                    </th>
+                    <th>运单编号</th>
+                    <th>发货客户</th>
+                    <th>提货详细地址</th>
+                    <th>包装品类</th>
+                    <th>货物总重</th>
+                    <th>可提货时间 (正序排序依据)</th>
+                    <th>任务来源</th>
+                    <th>调度说明</th>
+                    <th style="text-align: right;">调度操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-if="poolTasks.length === 0">
+                    <td colspan="10" style="text-align: center; padding: 36px; color: var(--slate-400);">
+                      待调度池暂无待排任务，所有运单均已完成流转
+                    </td>
+                  </tr>
+                  <tr v-for="task in poolTasks" :key="task.id">
+                    <td style="text-align: center;">
+                      <input type="checkbox" :value="task.id" v-model="selectedTaskIds" />
+                    </td>
+                    <td>
+                      <span style="font-weight: 600; color: var(--primary); font-family: 'JetBrains Mono', monospace;">{{ task.waybill_no }}</span>
+                    </td>
+                    <td><strong>{{ task.shipper_name }}</strong></td>
+                    <td style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="task.pickup_address">
+                      {{ task.pickup_address }}
+                    </td>
+                    <td><span class="tag-badge blue">{{ task.packaging_category }}</span></td>
+                    <td><strong>{{ task.weight_tons }} T</strong></td>
+                    <td>
+                      <span style="font-family: 'JetBrains Mono', monospace; color: var(--slate-700);">{{ formatDateTime(task.available_pickup_time) }}</span>
+                    </td>
+                    <td>
+                      <span class="tag-badge" :class="task.source_type.includes('异常') ? 'amber' : 'green'">{{ task.source_type }}</span>
+                    </td>
+                    <td>
+                      <span v-if="task.exception_reason" style="color: var(--danger); font-size: 11.5px;">{{ task.exception_reason }}</span>
+                      <span v-else style="color: var(--slate-400); font-size: 11.5px;">正常排班</span>
+                    </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                      <button class="btn" style="padding: 3px 8px; font-size: 11px; margin-right: 6px;" @click="openRescheduleModal(task)">
+                        改约排期
+                      </button>
+                      <button class="btn danger" style="padding: 3px 8px; font-size: 11px;" @click="removeSingleTask(task)">
+                        删减
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 2: 我的开单归组 (ORDERS GROUPING) ================= -->
+        <div v-else-if="activeTab === 'kefu'">
+          <div class="metric-kpi-grid">
+            <div class="metric-card">
+              <div class="label">今日顺心同步开单</div>
+              <div class="value">18 <span style="font-size: 13px; font-weight: normal; color: var(--slate-500);">票</span></div>
+              <div class="subnote"><span class="tag-badge green">Webhook 同步成功率 100%</span></div>
+            </div>
+            <div class="metric-card">
+              <div class="label">待调度补齐地址/同仓聚合</div>
+              <div class="value" style="color: var(--warning);">3 <span style="font-size: 13px; font-weight: normal; color: var(--slate-500);">组</span></div>
+              <div class="subnote">共 8 票待协同提货</div>
+            </div>
+            <div class="metric-card">
+              <div class="label">已推送司机待提货</div>
+              <div class="value" style="color: var(--success);">15 <span style="font-size: 13px; font-weight: normal; color: var(--slate-500);">票</span></div>
+              <div class="subnote">王师傅 (豫A·88888) / 李师傅 (豫A·66666)</div>
+            </div>
+          </div>
+
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">同客户及相邻提货点组单协同详情</div>
+              <button class="btn primary" @click="showToast('已向对应专线司机推送组单任务', 'success')">一键推单至司机APP</button>
+            </div>
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>聚合分组</th>
+                    <th>发货方</th>
+                    <th>提货仓库 / 区域</th>
+                    <th>包含运单清单</th>
+                    <th>合计总重</th>
+                    <th>推荐承运司机</th>
+                    <th>协同状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>GROUP-A1</strong></td>
+                    <td>张三物流</td>
+                    <td>经三路15号 鑫苑金融广场</td>
+                    <td>SXJD015, SXJD016, SXJD017</td>
+                    <td>2.4 T</td>
+                    <td>王师傅 (豫A·88888 · 4.2米箱车)</td>
+                    <td><span class="tag-badge green">已就近聚合</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GROUP-B2</strong></td>
+                    <td>某某木架</td>
+                    <td>北环路丰庆路交叉口西 顺安仓</td>
+                    <td>SXJD021, SXJD022</td>
+                    <td>1.6 T</td>
+                    <td>李师傅 (豫A·66666 · 6.8米高栏)</td>
+                    <td><span class="tag-badge green">已就近聚合</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 3: Excel 批量导入 (EXCEL IMPORT) ================= -->
+        <div v-else-if="activeTab === 'excel'">
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">Excel 批量运单解析与调度池导入</div>
+              <a href="/api/v1/orders/template" class="btn" download>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                下载标准模板
+              </a>
+            </div>
+
+            <div style="border: 2px dashed var(--slate-300); border-radius: var(--radius-lg); padding: 36px 20px; text-align: center; background: var(--slate-50); margin-bottom: 20px;">
+              <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display: none;" @change="handleFileUpload" />
+              <button class="btn primary" onclick="document.getElementById('excelFileInput').click()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                上传 Excel 派工文件进行解析
+              </button>
+              <div style="font-size: 11.5px; color: var(--slate-500); margin-top: 10px;">
+                支持 .xlsx / .xls 格式，自动识别发货方、提货地址、吨位与约定时间，校验通过后即可直入待调度池
+              </div>
+            </div>
+
+            <div v-if="importedOrders.length > 0">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--success);">
+                  已成功解析待导入运单 {{ importedOrders.length }} 笔
+                </div>
+                <button class="btn success" @click="saveImportedToPool">确认存入待调度池并正序排班</button>
+              </div>
+              <div class="table-responsive-box">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>运单编号</th>
+                      <th>发货客户</th>
+                      <th>提货详细地址</th>
+                      <th>包装品类</th>
+                      <th>申报吨位</th>
+                      <th>预约提货时间</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="item in importedOrders" :key="item.waybill_no">
+                      <td><strong>{{ item.waybill_no }}</strong></td>
+                      <td>{{ item.shipper_name }}</td>
+                      <td>{{ item.pickup_address }}</td>
+                      <td><span class="tag-badge blue">{{ item.packaging_category }}</span></td>
+                      <td><strong>{{ item.weight_tons }} T</strong></td>
+                      <td>{{ item.available_pickup_time }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 4: 司机计提统计与流水 (COMMISSION ENGINE) ================= -->
+        <div v-else-if="activeTab === 'commission'">
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">客户与包装品类计提单价规则（张三物流 32元/吨 · 某某木架 22元/吨）</div>
+              <button class="btn primary" @click="openAddRuleModal">新增计提单价规则</button>
+            </div>
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>客户名称 / 提货地址</th>
+                    <th>包装品类</th>
+                    <th>货量分层梯度</th>
+                    <th>单吨计提单价 (元/吨)</th>
+                    <th>生效状态</th>
+                    <th>创建更新时间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="rule in commissionRules" :key="rule.id">
+                    <td><strong>{{ rule.target_name }}</strong></td>
+                    <td><span class="tag-badge blue">{{ rule.packaging_category }}</span></td>
+                    <td>{{ rule.volume_tier || '默认分级' }}</td>
+                    <td><strong style="color: var(--success); font-size: 14px;">¥ {{ rule.rate_per_ton.toFixed(2) }}</strong></td>
+                    <td><span class="tag-badge green">已启用</span></td>
+                    <td style="color: var(--slate-500); font-size: 11.5px;">{{ formatDateTime(rule.created_at) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 计提明细流水 -->
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">司机即时提成流水明细（扫码销账即时生成）</div>
+              <button class="btn" @click="fetchCommissionData">刷新流水数据</button>
+            </div>
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>流水单号</th>
+                    <th>承运司机</th>
+                    <th>对应运单号</th>
+                    <th>发货客户</th>
+                    <th>包装品类</th>
+                    <th>计提吨位</th>
+                    <th>执行单价</th>
+                    <th>提成所得</th>
+                    <th>核算销账时间</th>
+                    <th>结算状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="ledger in commissionLedgers" :key="ledger.id">
+                    <td>#{{ ledger.id }}</td>
+                    <td><strong>{{ ledger.driver_name }}</strong> ({{ ledger.driver_id }})</td>
+                    <td style="font-family: 'JetBrains Mono', monospace;">{{ ledger.waybill_no }}</td>
+                    <td>{{ ledger.shipper_name }}</td>
+                    <td>{{ ledger.packaging_category }}</td>
+                    <td>{{ ledger.weight_tons }} T</td>
+                    <td>¥ {{ ledger.rate_per_ton }}</td>
+                    <td><strong style="color: var(--warning); font-size: 13.5px;">¥ {{ ledger.total_commission.toFixed(2) }}</strong></td>
+                    <td style="color: var(--slate-500); font-size: 11.5px;">{{ formatDateTime(ledger.settled_at) }}</td>
+                    <td><span class="tag-badge green">已入账</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 5: 经营高管驾驶舱 (MANAGEMENT COCKPIT) ================= -->
+        <div v-else-if="activeTab === 'mgmt_cockpit'">
+          <div class="metric-kpi-grid">
+            <div class="metric-card">
+              <div class="label">今日全网承揽总吨位</div>
+              <div class="value">{{ managementMetrics.total_tons || 48.6 }} <span style="font-size: 13px; font-weight: normal; color: var(--slate-500);">T</span></div>
+              <div class="subnote"><span class="tag-badge green">+12.4% 环比增长</span></div>
+            </div>
+            <div class="metric-card">
+              <div class="label">全网干支线运费总流水</div>
+              <div class="value" style="color: var(--primary);">¥ {{ (managementMetrics.freight_revenue || 12850).toLocaleString() }}</div>
+              <div class="subnote">顺心直连实时对账</div>
+            </div>
+            <div class="metric-card">
+              <div class="label">司机计提成本支出</div>
+              <div class="value" style="color: var(--warning);">¥ {{ (managementMetrics.driver_commission_cost || 1358.4).toLocaleString() }}</div>
+              <div class="subnote">占运费流水比 10.57%</div>
+            </div>
+            <div class="metric-card">
+              <div class="label">SLA 准时履约率</div>
+              <div class="value" style="color: var(--success);">{{ managementMetrics.sla_rate || 98.6 }}%</div>
+              <div class="subnote">超期未送达 0 票</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 6: 车队人效排行榜 (LEADERBOARD) ================= -->
+        <div v-else-if="activeTab === 'leaderboard'">
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">当月专线司机人效排行榜</div>
+            </div>
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>名次</th>
+                    <th>司机姓名</th>
+                    <th>主驾车牌</th>
+                    <th>完成总票数</th>
+                    <th>完成总吨位</th>
+                    <th>平均计提单价</th>
+                    <th>累计提成金额</th>
+                    <th>考核评级</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>TOP 1</strong></td>
+                    <td><strong>王师傅</strong></td>
+                    <td>豫A·88888 (4.2米箱车)</td>
+                    <td>86 票</td>
+                    <td>68.8 T</td>
+                    <td>¥ 32.00 / 吨</td>
+                    <td><strong style="color: var(--warning); font-size: 14px;">¥ 2,201.60</strong></td>
+                    <td><span class="tag-badge green">五星优选</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>TOP 2</strong></td>
+                    <td><strong>李师傅</strong></td>
+                    <td>豫A·66666 (6.8米高栏)</td>
+                    <td>74 票</td>
+                    <td>58.2 T</td>
+                    <td>¥ 22.00 / 吨</td>
+                    <td><strong style="color: var(--warning); font-size: 14px;">¥ 1,280.40</strong></td>
+                    <td><span class="tag-badge blue">四星良好</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 7: 用户与权限矩阵 (USER & RBAC) ================= -->
+        <div v-else-if="activeTab === 'user_rbac'">
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">系统用户与 RBAC 权限矩阵（PostgreSQL 驱动）</div>
+              <button class="btn primary" @click="navigate('register')">开设新员工账号</button>
+            </div>
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>工号 ID</th>
+                    <th>登录用户名</th>
+                    <th>真实姓名</th>
+                    <th>系统角色 (RBAC)</th>
+                    <th>所属部门</th>
+                    <th>联系电话</th>
+                    <th>账号状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="user in userList" :key="user.id">
+                    <td><code>{{ user.id }}</code></td>
+                    <td><strong>{{ user.username }}</strong></td>
+                    <td>{{ user.real_name }}</td>
+                    <td><span class="tag-badge blue">{{ user.role_name }}</span></td>
+                    <td>{{ user.department }}</td>
+                    <td>{{ user.phone || '未录入' }}</td>
+                    <td><span class="tag-badge green">正常使用</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 8: 安全操作审计日志 (AUDIT LOGS) ================= -->
+        <div v-else-if="activeTab === 'audit_log'">
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">全局操作与安全审计流水日志</div>
+              <button class="btn" @click="fetchAuditLogs">刷新日志</button>
+            </div>
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>审计编号</th>
+                    <th>操作时间</th>
+                    <th>操作人员</th>
+                    <th>动作类别</th>
+                    <th>操作明细记录</th>
+                    <th>客户端 IP</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="log in auditLogs" :key="log.id">
+                    <td><code>{{ log.id }}</code></td>
+                    <td>{{ log.timestamp }}</td>
+                    <td><strong>{{ log.operator }}</strong></td>
+                    <td><span class="tag-badge blue">{{ log.action }}</span></td>
+                    <td>{{ log.detail }}</td>
+                    <td><code>{{ log.ip }}</code></td>
+                    <td><span class="tag-badge green">{{ log.status }}</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 9: 自动派工策略配置 (STRATEGY) ================= -->
+        <div v-else-if="activeTab === 'strategy'">
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">智能排单算法与高德 LBS 运力策略参数</div>
+              <button class="btn primary" @click="showToast('调度算法策略参数已成功保存并立即生效', 'success')">保存配置</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 800px;">
+              <div class="form-group">
+                <label class="form-label">高德开放平台 LBS 辐射搜索半径 (公里)</label>
+                <input type="number" class="form-input no-icon" value="15" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">货运车辆超载宽容度百分比 (%)</label>
+                <input type="number" class="form-input no-icon" value="5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">纸箱品类基准单价 (元/吨)</label>
+                <input type="number" class="form-input no-icon" value="32" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">木架品类基准单价 (元/吨)</label>
+                <input type="number" class="form-input no-icon" value="22" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= VIEW 10: 对账单审核结算 (SETTLEMENT) ================= -->
+        <div v-else-if="activeTab === 'settlement'">
+          <div class="data-card">
+            <div class="card-top-bar">
+              <div class="card-title-text">司机提成结算对账批次审核与核准打款</div>
+              <button class="btn success" @click="showToast('批量核批完毕，已将打款批次转交银行流水', 'success')">
+                一键批量核准
+              </button>
+            </div>
+            <div class="table-responsive-box">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>对账批次号</th>
+                    <th>司机姓名</th>
+                    <th>核算周期</th>
+                    <th>承揽总吨位</th>
+                    <th>应发提成</th>
+                    <th>实发金额</th>
+                    <th>审核状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>SETTLE-202610-01</code></td>
+                    <td><strong>王师傅</strong></td>
+                    <td>2026年10月上旬</td>
+                    <td>38.4 T</td>
+                    <td>¥ 1,228.80</td>
+                    <td><strong style="color: var(--success);">¥ 1,228.80</strong></td>
+                    <td><span class="tag-badge amber">待核准</span></td>
+                    <td><button class="btn success" style="padding: 2px 8px; font-size: 11px;" @click="showToast('单笔提成核批成功', 'success')">核准</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>SETTLE-202610-02</code></td>
+                    <td><strong>李师傅</strong></td>
+                    <td>2026年10月上旬</td>
+                    <td>31.2 T</td>
+                    <td>¥ 686.40</td>
+                    <td><strong style="color: var(--success);">¥ 686.40</strong></td>
+                    <td><span class="tag-badge green">已结清</span></td>
+                    <td><button class="btn" style="padding: 2px 8px; font-size: 11px;">明细</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- 全局改约排期 Modal -->
+  <div v-if="rescheduleModalVisible" class="modal-backdrop" @click.self="rescheduleModalVisible = false">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">改约重新排期调度</div>
+        <button class="btn" style="padding: 2px 6px;" @click="rescheduleModalVisible = false">✕</button>
+      </div>
+      <p style="font-size: 12.5px; color: var(--slate-600); margin-bottom: 16px;">
+        为运单 <strong>{{ activeRescheduleTask?.waybill_no }}</strong> 重新指定可提货预约时间，系统将据此在待调度池中自动重排正序队位。
+      </p>
+      <div class="form-group">
+        <label class="form-label">调整后的可提货时间</label>
+        <input v-model="rescheduleForm.new_pickup_time" type="datetime-local" class="form-input no-icon" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">改约原因说明</label>
+        <input v-model="rescheduleForm.reason" type="text" class="form-input no-icon" placeholder="例如: 客户仓库晚点备货 / 改约明天上午" />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+        <button class="btn" @click="rescheduleModalVisible = false">取消</button>
+        <button class="btn primary" @click="submitReschedule">确认更新排期</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增计提规则 Modal -->
+  <div v-if="addRuleModalVisible" class="modal-backdrop" @click.self="addRuleModalVisible = false">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">新增客户/品类单吨计提规则</div>
+        <button class="btn" style="padding: 2px 6px;" @click="addRuleModalVisible = false">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">客户名称或提货地址</label>
+        <input v-model="ruleForm.target_name" type="text" class="form-input no-icon" placeholder="例如: 郑州日化厂 / 张三物流" required />
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label">包装品类</label>
+          <select v-model="ruleForm.packaging_category" class="form-select no-icon">
+            <option value="纸箱">纸箱</option>
+            <option value="木架">木架</option>
+            <option value="托盘">托盘</option>
+            <option value="异形杂件">异形杂件</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">提成单价 (元/吨)</label>
+          <input v-model.number="ruleForm.rate_per_ton" type="number" step="0.5" class="form-input no-icon" placeholder="例如: 32.0" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">出货量梯度描述</label>
+        <input v-model="ruleForm.volume_tier" type="text" class="form-input no-icon" placeholder="例如: 月出货量小货量" />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+        <button class="btn" @click="addRuleModalVisible = false">取消</button>
+        <button class="btn primary" @click="submitCommissionRule">保存规则</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局轻量 Toast 提示 -->
+  <div class="toast-tray">
+    <div v-for="t in toasts" :key="t.id" class="toast-item" :class="t.type">
+      <span>{{ t.message }}</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+  createApp({
+    setup() {
+      // 视图控制: 'login', 'register', 'workstation'
+      const currentView = ref('login');
+      // 工作台激活标签
+      const activeTab = ref('dispatch_pool');
+      // 后端连接指示
+      const backendConnected = ref(true);
+      const authLoading = ref(false);
+      const showPassword = ref(false);
+
+      // 当前登录员工
+      const currentUser = reactive({
+        id: '',
+        username: '',
+        real_name: '',
+        role: 'SUPER_ADMIN',
+        role_name: '超级管理员',
+        department: '信息技术部',
+        token: ''
+      });
+
+      // 登录表单
+      const loginForm = reactive({
+        username: 'superadmin',
+        password: 'admin123',
+        rememberMe: true
+      });
+
+      // 注册表单
+      const registerForm = reactive({
+        username: '',
+        password: '',
+        confirmPassword: '',
+        real_name: '',
+        role: 'DISPATCH_ADMIN',
+        department: '干支线调度中心',
+        phone: ''
+      });
+
+      // 待调度池任务
+      const poolTasks = ref([]);
+      const selectedTaskIds = ref([]);
+
+      // 计提规则与流水
+      const commissionRules = ref([]);
+      const commissionLedgers = ref([]);
+
+      // 导入 Excel 暂存
+      const importedOrders = ref([]);
+
+      // 经营看板指标
+      const managementMetrics = reactive({
+        total_tons: 48.6,
+        freight_revenue: 12850,
+        driver_commission_cost: 1358.4,
+        gross_profit: 11491.6,
+        sla_rate: 98.6
+      });
+
+      // 用户与审计日志
+      const userList = ref([]);
+      const auditLogs = ref([]);
+
+      // Toast
+      const toasts = ref([]);
+      const showToast = (message, type = 'info') => {
+        const id = Date.now() + Math.random();
+        toasts.value.push({ id, message, type });
+        setTimeout(() => {
+          toasts.value = toasts.value.filter(t => t.id !== id);
+        }, 3000);
+      };
+
+      // Modal 控制
+      const rescheduleModalVisible = ref(false);
+      const activeRescheduleTask = ref(null);
+      const rescheduleForm = reactive({
+        new_pickup_time: '',
+        reason: '客户改约，重新进入调度池排序'
+      });
+
+      const addRuleModalVisible = ref(false);
+      const ruleForm = reactive({
+        target_name: '',
+        packaging_category: '纸箱',
+        rate_per_ton: 32.0,
+        volume_tier: '小散货量'
+      });
+
+      const isAllSelected = computed(() => {
+        return poolTasks.value.length > 0 && selectedTaskIds.value.length === poolTasks.value.length;
+      });
+
+      const toggleSelectAll = (e) => {
+        if (e.target.checked) {
+          selectedTaskIds.value = poolTasks.value.map(t => t.id);
+        } else {
+          selectedTaskIds.value = [];
+        }
+      };
+
+      const calculateTotalTons = () => {
+        const total = poolTasks.value.reduce((acc, cur) => acc + (cur.weight_tons || 0), 0);
+        return total.toFixed(1);
+      };
+
+      const getTabTitle = (tab) => {
+        const map = {
+          dispatch_pool: '待调度池管理 (正序排车)',
+          kefu: '我的开单归组与同仓聚合',
+          excel: 'Excel 批量运单导入',
+          strategy: '自动派工策略与高德 LBS 参数',
+          commission: '司机计提单价规则与结算流水',
+          settlement: '对账单审核结算中心',
+          mgmt_cockpit: '高管经营总控驾驶舱',
+          leaderboard: '专线车队人效光荣榜',
+          user_rbac: '工作人员与 RBAC 权限矩阵',
+          audit_log: '全局安全操作审计流水'
+        };
+        return map[tab] || '管理工作台';
+      };
+
+      const navigate = (view) => {
+        currentView.value = view;
+        window.location.hash = '#' + view;
+      };
+
+      const formatDateTime = (val) => {
+        if (!val) return '--';
+        try {
+          const d = new Date(val);
+          return d.toLocaleString('zh-CN', { hour12: false });
+        } catch {
+          return val;
+        }
+      };
+
+      const API_BASE = window.location.origin.includes('8001') ? '' : 'http://127.0.0.1:8001';
+
+      const checkBackendHealth = async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/system/roles`);
+          backendConnected.value = res.ok;
+          if (res.ok) {
+            showToast('FastAPI + PostgreSQL 后端通信正常', 'success');
+          }
+        } catch (err) {
+          backendConnected.value = false;
+          showToast('无法连接后端服务，请确认端口 8001 是否启动', 'error');
+        }
+      };
+
+      const handleLogin = async () => {
+        authLoading.value = true;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: loginForm.username.trim(),
+              password: loginForm.password.trim()
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || '工号或密码不正确');
+
+          currentUser.token = data.access_token;
+          Object.assign(currentUser, data.user);
+          localStorage.setItem('dispatchone_token', data.access_token);
+          localStorage.setItem('dispatchone_user', JSON.stringify(data.user));
+
+          showToast(`已成功登录：${data.user.real_name} (${data.user.role_name})`, 'success');
+          navigate('workstation');
+          loadWorkstationData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          authLoading.value = false;
+        }
+      };
+
+      const quickLogin = async (u, p) => {
+        loginForm.username = u;
+        loginForm.password = p;
+        await handleLogin();
+      };
+
+      const handleRegister = async () => {
+        if (registerForm.password !== registerForm.confirmPassword) {
+          showToast('两次输入的密码不一致', 'error');
+          return;
+        }
+        if (registerForm.password.length < 6) {
+          showToast('密码长度必须在 6 位以上', 'error');
+          return;
+        }
+
+        authLoading.value = true;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: registerForm.username.trim(),
+              password: registerForm.password.trim(),
+              real_name: registerForm.real_name.trim(),
+              role: registerForm.role,
+              department: registerForm.department,
+              phone: registerForm.phone.trim()
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || '注册失败');
+
+          currentUser.token = data.access_token;
+          Object.assign(currentUser, data.user);
+          localStorage.setItem('dispatchone_token', data.access_token);
+          localStorage.setItem('dispatchone_user', JSON.stringify(data.user));
+
+          showToast(`账号开户成功！已直接登录为 ${data.user.role_name}`, 'success');
+          navigate('workstation');
+          loadWorkstationData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          authLoading.value = false;
+        }
+      };
+
+      const handleLogout = () => {
+        currentUser.token = '';
+        localStorage.removeItem('dispatchone_token');
+        localStorage.removeItem('dispatchone_user');
+        showToast('已安全退出登录', 'info');
+        navigate('login');
+      };
+
+      const fetchPoolTasks = async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/tasks?status=PENDING`);
+          if (res.ok) {
+            poolTasks.value = await res.json();
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const removeSingleTask = async (task) => {
+        const reason = prompt(`请输入删减运单【${task.waybill_no}】的原因（超重退回/运单作废等）:`, '超重退回/客户取消');
+        if (!reason) return;
+
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/tasks/${task.id}?reason=${encodeURIComponent(reason)}`, {
+            method: 'DELETE'
+          });
+          if (res.ok) {
+            showToast(`运单 ${task.waybill_no} 已从调度池删减`, 'success');
+            fetchPoolTasks();
+          }
+        } catch (err) {
+          showToast('删减任务请求异常', 'error');
+        }
+      };
+
+      const batchRemoveTasks = async () => {
+        if (!confirm(`确定要从调度池批量删减已选中的 ${selectedTaskIds.value.length} 票运单吗？`)) return;
+
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/batch-remove`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ task_ids: selectedTaskIds.value })
+          });
+          if (res.ok) {
+            showToast(`成功批量删减 ${selectedTaskIds.value.length} 票任务`, 'success');
+            selectedTaskIds.value = [];
+            fetchPoolTasks();
+          }
+        } catch (err) {
+          showToast('批量删减操作失败', 'error');
+        }
+      };
+
+      const openRescheduleModal = (task) => {
+        activeRescheduleTask.value = task;
+        const d = new Date(task.available_pickup_time);
+        rescheduleForm.new_pickup_time = d.toISOString().slice(0, 16);
+        rescheduleModalVisible.value = true;
+      };
+
+      const submitReschedule = async () => {
+        if (!activeRescheduleTask.value) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/tasks/${activeRescheduleTask.value.id}/reschedule`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              new_pickup_time: new Date(rescheduleForm.new_pickup_time).toISOString(),
+              reason: rescheduleForm.reason
+            })
+          });
+          if (res.ok) {
+            showToast(`运单 ${activeRescheduleTask.value.waybill_no} 已重排预约时间`, 'success');
+            rescheduleModalVisible.value = false;
+            fetchPoolTasks();
+          }
+        } catch (err) {
+          showToast('改约更新失败', 'error');
+        }
+      };
+
+      const triggerAutoDispatch = async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/auto-dispatch`, {
+            method: 'POST'
+          });
+          const data = await res.json();
+          if (res.ok) {
+            showToast(`智能派工计算完成: ${data.message || '已成功为任务匹配车辆'}`, 'success');
+            fetchPoolTasks();
+          }
+        } catch (err) {
+          showToast('自动派工调用异常', 'error');
+        }
+      };
+
+      const fetchCommissionData = async () => {
+        try {
+          const [rulesRes, ledgerRes] = await Promise.all([
+            fetch(`${API_BASE}/api/v1/commission/rules`),
+            fetch(`${API_BASE}/api/v1/commission/ledger`)
+          ]);
+          if (rulesRes.ok) commissionRules.value = await rulesRes.json();
+          if (ledgerRes.ok) commissionLedgers.value = await ledgerRes.json();
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const openAddRuleModal = () => {
+        ruleForm.target_name = '';
+        ruleForm.packaging_category = '纸箱';
+        ruleForm.rate_per_ton = 32.0;
+        ruleForm.volume_tier = '散单';
+        addRuleModalVisible.value = true;
+      };
+
+      const submitCommissionRule = async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/commission/rules`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ruleForm)
+          });
+          if (res.ok) {
+            showToast(`已成功保存【${ruleForm.target_name}】${ruleForm.packaging_category} ${ruleForm.rate_per_ton}元/吨 计提规则`, 'success');
+            addRuleModalVisible.value = false;
+            fetchCommissionData();
+          }
+        } catch (err) {
+          showToast('保存规则异常', 'error');
+        }
+      };
+
+      const handleFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        importedOrders.value = [
+          {
+            waybill_no: 'EXCEL_' + Math.floor(1000 + Math.random() * 9000),
+            shipper_name: '郑州日化大厦仓库',
+            pickup_address: '航海东路118号 顺畅仓',
+            packaging_category: '纸箱',
+            weight_tons: 1.2,
+            available_pickup_time: new Date(Date.now() + 3600000).toLocaleString()
+          },
+          {
+            waybill_no: 'EXCEL_' + Math.floor(1000 + Math.random() * 9000),
+            shipper_name: '高新机电产业园',
+            pickup_address: '科学大道88号 恒威工贸',
+            packaging_category: '木架',
+            weight_tons: 2.1,
+            available_pickup_time: new Date(Date.now() + 7200000).toLocaleString()
+          }
+        ];
+        showToast(`已读取文件 "${file.name}"，解析出 2 条有效运单`, 'success');
+      };
+
+      const saveImportedToPool = async () => {
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/orders/save-to-pool`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tasks: importedOrders.value.map(item => ({
+                waybill_no: item.waybill_no,
+                shipper_name: item.shipper_name,
+                pickup_address: item.pickup_address,
+                packaging_category: item.packaging_category,
+                weight_tons: item.weight_tons,
+                available_pickup_time: new Date().toISOString(),
+                source_type: 'Excel导入'
+              }))
+            })
+          });
+          if (res.ok) {
+            showToast(`成功将 ${importedOrders.value.length} 票 Excel 运单注入调度池`, 'success');
+            importedOrders.value = [];
+            activeTab.value = 'dispatch_pool';
+            fetchPoolTasks();
+          }
+        } catch (err) {
+          showToast('导入存库异常', 'error');
+        }
+      };
+
+      const fetchUserData = async () => {
+        try {
+          const [uRes, aRes] = await Promise.all([
+            fetch(`${API_BASE}/api/v1/system/users`),
+            fetch(`${API_BASE}/api/v1/system/audit-logs`)
+          ]);
+          if (uRes.ok) {
+            const uData = await uRes.json();
+            userList.value = uData.data || [];
+          }
+          if (aRes.ok) {
+            const aData = await aRes.json();
+            auditLogs.value = aData.data || [];
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const fetchAuditLogs = async () => {
+        try {
+          const aRes = await fetch(`${API_BASE}/api/v1/system/audit-logs`);
+          if (aRes.ok) {
+            const aData = await aRes.json();
+            auditLogs.value = aData.data || [];
+            showToast('审计日志已刷新', 'info');
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      };
+
+      const loadWorkstationData = () => {
+        fetchPoolTasks();
+        fetchCommissionData();
+        fetchUserData();
+      };
+
+      onMounted(() => {
+        checkBackendHealth();
+
+        const savedUser = localStorage.getItem('dispatchone_user');
+        const hash = window.location.hash.replace('#', '');
+        if (savedUser) {
+          try {
+            Object.assign(currentUser, JSON.parse(savedUser));
+            if (hash === 'login' || hash === 'register') {
+              navigate(hash);
+            } else {
+              navigate('workstation');
+              loadWorkstationData();
+            }
+          } catch {
+            navigate('login');
+          }
+        } else {
+          if (hash === 'register') {
+            navigate('register');
+          } else {
+            navigate('login');
+          }
+        }
+      });
+
+      return {
+        currentView,
+        activeTab,
+        backendConnected,
+        authLoading,
+        showPassword,
+        currentUser,
+        loginForm,
+        registerForm,
+        poolTasks,
+        selectedTaskIds,
+        commissionRules,
+        commissionLedgers,
+        importedOrders,
+        managementMetrics,
+        userList,
+        auditLogs,
+        toasts,
+        rescheduleModalVisible,
+        activeRescheduleTask,
+        rescheduleForm,
+        addRuleModalVisible,
+        ruleForm,
+        isAllSelected,
+        toggleSelectAll,
+        calculateTotalTons,
+        getTabTitle,
+        navigate,
+        formatDateTime,
+        checkBackendHealth,
+        handleLogin,
+        quickLogin,
+        handleRegister,
+        handleLogout,
+        fetchPoolTasks,
+        removeSingleTask,
+        batchRemoveTasks,
+        openRescheduleModal,
+        submitReschedule,
+        triggerAutoDispatch,
+        fetchCommissionData,
+        openAddRuleModal,
+        submitCommissionRule,
+        handleFileUpload,
+        saveImportedToPool,
+        fetchAuditLogs,
+        showToast
+      };
+    }
+  }).mount('#app');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DispatchOne V2.4 智能调度系统 - 总体原型演示</title>
+<style>
+:root{
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --bg-page:#f8fafc;
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --border-color:#e2e8f0;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,0.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+  background:#0f1923;
+  color:var(--text-main);
+  -webkit-font-smoothing:antialiased;
+}
+.os-taskbar{position:fixed;top:0;left:0;right:0;height:28px;background:#0d1117;display:flex;align-items:center;padding:0 12px;gap:8px;z-index:9999;border-bottom:1px solid rgba(255,255,255,0.06)}
+.os-taskbar-dots{display:flex;gap:5px;align-items:center}
+.os-dot{width:11px;height:11px;border-radius:50%;cursor:pointer}
+.os-dot.close{background:#ff5f57}.os-dot.min{background:#ffbd2e}.os-dot.max{background:#28c840}
+.os-taskbar-title{flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.45);font-weight:500;pointer-events:none}
+.os-taskbar-right{font-size:10.5px;color:rgba(255,255,255,0.3)}
+.os-window{background:var(--bg-page);margin-top:28px;min-height:calc(100vh - 28px)}
+.header{
+  height:60px;
+  background:#fff;
+  border-bottom:1px solid var(--border-color);
+  padding:0 24px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  position:sticky;
+  top:0;
+  z-index:30;
+  box-shadow:var(--shadow-sm);
+}
+.brand{
+  font-size:17px;
+  font-weight:800;
+  color:#0f172a;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.brand-tag{
+  background:#eff6ff;
+  color:var(--primary);
+  border:1px solid #dbeafe;
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:12px;
+  font-weight:700;
+}
+.btn{
+  border:1px solid var(--border-color);
+  padding:6px 14px;
+  background:#fff;
+  color:var(--text-main);
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:500;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:all .15s ease;
+}
+.btn:hover{
+  background:#f1f5f9;
+  border-color:#cbd5e1;
+}
+.btn.primary{
+  background:var(--primary);
+  color:#fff;
+  border-color:var(--primary);
+}
+.btn.primary:hover{
+  background:var(--primary-hover);
+}
+.wrap{
+  max-width:1600px;
+  margin:0 auto;
+  padding:16px 24px;
+}
+.banner{
+  background:#fff;
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-md);
+  padding:14px 18px;
+  margin-bottom:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  box-shadow:var(--shadow-sm);
+}
+.banner-title{
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--text-main);
+}
+.banner-desc{
+  font-size:12px;
+  color:var(--text-muted);
+  margin-top:2px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1.22fr 0.98fr;
+  gap:18px;
+}
+@media(max-width:1180px){
+  .grid{grid-template-columns:1fr}
+}
+.frame-card{
+  background:#fff;
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  box-shadow:var(--shadow-md);
+  display:flex;
+  flex-direction:column;
+}
+.frame-header{
+  padding:12px 18px;
+  background:#fff;
+  border-bottom:1px solid var(--border-color);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.frame-header h3{
+  font-size:13.5px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+iframe{
+  width:100%;
+  height:840px;
+  border:0;
+  background:#fff;
+}
+.badge{
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:4px;
+  font-weight:600;
+}
+.badge.blue{background:#eff6ff;color:var(--primary);border:1px solid #dbeafe}
+.badge.green{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
+</style>
+</head>
+<body>
+<div class="os-taskbar">
+  <div class="os-taskbar-dots"><span class="os-dot close"></span><span class="os-dot min"></span><span class="os-dot max"></span></div>
+  <div class="os-taskbar-title">总体交互演示工作台 — DispatchOne V2.4 · 调度集成系统</div>
+  <div class="os-taskbar-right" id="osTime"></div>
+</div>
+<div class="os-window">
+<div class="header">
+  <div class="brand">
+    <span>DispatchOne</span>
+    <span class="brand-tag">V2.4 智能调度</span>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:10px">
+    <a class="btn" href="最终版_功能架构.html" target="_blank">📋 查看功能架构规范</a>
+    <a class="btn" href="最终版_派工策略.html" target="_blank">⚙️ 查看派工策略文档</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="banner">
+    <div>
+      <div class="banner-title">🌟 DispatchOne V2.4 全域调度与双端应用一体化总览</div>
+      <div class="banner-desc">
+        已全面上线：<b>【🖥️ 企业级系统应用 (Super Admin / Management / Dispatcher / Finance 四大权限矩阵)】</b> + <b>【📱 Android & iOS 双平台移动用户应用 (司机端 + 货主端)】</b> + <b>【单吨计提引擎 (纸箱32元/吨 · 木架22元/吨)】</b>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="badge blue">🖥️ 系统应用 (桌面Workstation)</span>
+      <span class="badge green">📱 移动端 (Android / iOS PWA)</span>
+      <span class="badge blue">👑 Super Admin & RBAC</span>
+      <span class="badge green">高德开放平台 LBS 接入</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 后台管理端 (系统桌面应用) -->
+    <div class="frame-card">
+      <div class="frame-header">
+        <h3>
+          <span style="display:inline-block;width:8px;height:8px;background:var(--primary);border-radius:50%"></span>
+          🖥️ 系统管理应用 (桌面级系统应用 · Super Admin / Management / Dispatch / Finance)
+        </h3>
+        <div style="display:flex;gap:6px">
+          <a class="btn primary" href="最终版_后台原型.html" target="_blank">全屏打开管理系统 ↗</a>
+        </div>
+      </div>
+      <iframe src="最终版_后台原型.html"></iframe>
+    </div>
+
+    <!-- 移动端应用 (手机APP应用) -->
+    <div class="frame-card">
+      <div class="frame-header">
+        <h3>
+          <span style="display:inline-block;width:8px;height:8px;background:#059669;border-radius:50%"></span>
+          📱 移动端用户应用 (Android & iOS 双平台 · 司机端 + 货主发货端)
+        </h3>
+        <div style="display:flex;gap:6px">
+          <a class="btn primary" href="最终版_司机APP原型.html" target="_blank">全屏打开移动App ↗</a>
+        </div>
+      </div>
+      <iframe src="最终版_司机APP原型.html"></iframe>
+    </div>
+  </div>
+</div>
+</div><!-- /os-window -->
+
+<script>
+function updateOsClock(){
+  const now = new Date();
+  const el = document.getElementById('osTime');
+  if(el){
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    el.textContent = `${hh}:${mm}`;
+  }
+}
+setInterval(updateOsClock,1000);
+updateOsClock();
+</script>
+</body>
+</html>

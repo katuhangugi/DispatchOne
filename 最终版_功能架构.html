@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DispatchOne 功能架构规范 - V2.4</title>
+<style>
+:root{
+  --primary:#2563eb;
+  --bg-page:#f8fafc;
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --border-color:#e2e8f0;
+  --radius-md:10px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:13.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#0f1923;
+  color:var(--text-main);
+  -webkit-font-smoothing:antialiased;
+}
+.os-taskbar{position:fixed;top:0;left:0;right:0;height:28px;background:#0d1117;display:flex;align-items:center;padding:0 12px;gap:8px;z-index:9999;border-bottom:1px solid rgba(255,255,255,0.06)}
+.os-taskbar-dots{display:flex;gap:5px;align-items:center}
+.os-dot{width:11px;height:11px;border-radius:50%;cursor:pointer}
+.os-dot.close{background:#ff5f57}.os-dot.min{background:#ffbd2e}.os-dot.max{background:#28c840}
+.os-taskbar-title{flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.45);font-weight:500;pointer-events:none}
+.os-taskbar-right{font-size:10.5px;color:rgba(255,255,255,0.3)}
+.os-window{background:var(--bg-page);margin-top:28px;min-height:calc(100vh - 28px)}
+.top{
+  height:56px;
+  background:#fff;
+  border-bottom:1px solid var(--border-color);
+  padding:0 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.brand{font-size:16px;font-weight:800;color:#0f172a}
+.content{max-width:1080px;margin:20px auto;padding:0 20px 40px}
+.section{
+  background:#fff;
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-md);
+  padding:18px 20px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow-sm);
+}
+h2{
+  font-size:14.5px;
+  font-weight:700;
+  color:#0f172a;
+  border-bottom:1px solid #f1f5f9;
+  padding-bottom:8px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h2::before{
+  content:"";
+  display:inline-block;
+  width:4px;
+  height:14px;
+  background:var(--primary);
+  border-radius:2px;
+}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+th{background:#f8fafc;color:var(--text-muted);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--border-color);text-align:left}
+td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#334155}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#f8fafc;border:1px solid var(--border-color);border-radius:8px;padding:10px 12px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.node{background:#eff6ff;color:var(--primary);border:1px solid #dbeafe;padding:4px 10px;border-radius:6px;font-weight:600;font-size:12px}
+.arrow{color:#94a3b8;font-weight:700}
+.note{background:#f8fafc;border-left:4px solid var(--primary);border-radius:6px;padding:10px 12px;font-size:12px;color:#334155;margin:8px 0}
+.badge{padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.badge.p0{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.badge.p1{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+.badge.p2{background:#eff6ff;color:var(--primary);border:1px solid #dbeafe}
+.btn{border:1px solid var(--border-color);padding:6px 12px;background:#fff;border-radius:6px;font-size:12px;text-decoration:none;color:#0f172a;cursor:pointer}
+.btn:hover{background:#f1f5f9}
+</style>
+</head>
+<body>
+<div class="os-taskbar">
+  <div class="os-taskbar-dots"><span class="os-dot close"></span><span class="os-dot min"></span><span class="os-dot max"></span></div>
+  <div class="os-taskbar-title">功能架构规范 — DispatchOne V2.4 · 系统文档</div>
+  <div class="os-taskbar-right" id="osTime"></div>
+</div>
+<div class="os-window">
+<div class="top">
+  <div class="brand">DispatchOne V2.4 功能架构规范</div>
+  <div><a class="btn" href="最终版_总览.html">返回原型总览 ↗</a></div>
+</div>
+<div class="content">
+
+<div class="section">
+<h2>00 总体全链路架构</h2>
+<div class="flow">
+  <span class="node">客户库 / 高德LBS</span><span class="arrow">➜</span>
+  <span class="node">顺心开单 / Excel导入</span><span class="arrow">➜</span>
+  <span class="node">按客户自动归组 / 补录</span><span class="arrow">➜</span>
+  <span class="node">派工策略算路</span><span class="arrow">➜</span>
+  <span class="node">生成Trip车次</span><span class="arrow">➜</span>
+  <span class="node">自动下发司机APP</span><span class="arrow">➜</span>
+  <span class="node">取派全闭环销账</span>
+</div>
+<div class="grid2" style="margin-top:10px">
+  <div class="card"><b>[数据底座]</b> 客户档案 / 经纬度坐标 (高德API) / 提货地址池 / 车辆与司机档案 / 顺心运单流水</div>
+  <div class="card"><b>[决策引擎]</b> 归组引擎 / 高德货车规划 / 固定主备司机匹配 / 载重与状态双重保护 / 异常退回按日期排序</div>
+</div>
+</div>
+
+<div class="section">
+<h2>01 客户信息库 (地址底座)</h2>
+<div class="grid2">
+  <div class="card"><b>[核心字段]</b> 客户编码 / 客户名称 / 提货详细地址 / 经纬度坐标 (高德精确解析) / 提货厂区联系人(选填) / 手机号 / 时间窗</div>
+  <div class="card"><b>[地址批量校验]</b> 1. 上传导入 ➜ 2. 手机+相似地址去重 ➜ 3. 高德LBS地理编码解析 ➜ 4. 确认入库</div>
+</div>
+<div class="note"><b>原则</b>：所有提货与送达点必须具备精确坐标，高德调用费用低（约0.003元/次），配合老客户本地地址池缓存，兼顾高精算路与极低成本。</div>
+</div>
+
+<div class="section">
+<h2>02 客服工作台与待调度池 (重点上线)</h2>
+<div class="flow">
+  <span class="node">顺心同步 / Excel导入</span><span class="arrow">➜</span>
+  <span class="node">高德批量编码</span><span class="arrow">➜</span>
+  <span class="node">客户归组与地址补录</span><span class="arrow">➜</span>
+  <span class="node">待调度池 / 直派司机</span><span class="arrow">➜</span>
+  <span class="node">调度池删减与改约端口</span>
+</div>
+<div class="note">
+  · <b>Excel表格导入</b>：支持批量上传订单任务，标准模板含单号、发货人、地址、重量、时间窗等，高德API自动解析坐标。<br>
+  · <b>调度池删减端口</b>：运单号异常、录错单或退单，调度员可一键从调度池剔除删减，不再流转。<br>
+  · <b>异常退回联动</b>：司机APP扫码不齐完结的任务，自动回归调度池，按<b>可提货时间正序排列</b>，并在司机首页醒目提示，避免重复调度。
+</div>
+</div>
+
+<div class="section">
+<h2>03 司机运费提成与单吨计提算法</h2>
+<div class="grid2">
+  <div class="card"><b>[计提规则库]</b> 提货地址/发货人 + 包装品类 (纸箱/木架/托盘) + 月出货量档位 ➜ 设定提成单价 (元/吨)</div>
+  <div class="card"><b>[实时核算公式]</b> 计提提成 = 实际有效提货吨数 (W) × 对应规则单价 (P)。司机扫码即刻入账，月末自动生成月度对账表。</div>
+</div>
+<div class="note"><b>落地案例</b>：张三物流 (纸箱包装 · 月3T小量客户) 设定提成单价 <b>32元/吨</b>；某某木架 (木架包装 · 月25T大量客户) 设定提成单价 <b>22元/吨</b>。规则全建档，程序轻量嵌入。</div>
+</div>
+
+<div class="section">
+<h2>04 自动派工策略 (支持主备司机)</h2>
+<table>
+  <thead><tr><th>策略类型</th><th>适用业务场景</th><th>实际示例</th><th>执行优先级</th></tr></thead>
+  <tbody>
+    <tr><td><b>客户固定</b></td><td>核心战略大客户专属保障</td><td>张三物流 ➜ 王师傅(主) + 李师傅(备)</td><td><span class="badge p0">P0 最高</span></td></tr>
+    <tr><td><b>地址固定</b></td><td>大型物流园 / 集中建材市场</td><td>十八里河园区 ➜ 赵师傅</td><td><span class="badge p0">P0 最高</span></td></tr>
+    <tr><td><b>区域固定</b></td><td>片区承包制</td><td>金水片区多边形 ➜ 王师傅</td><td><span class="badge p1">P1 中级</span></td></tr>
+    <tr><td><b>就近派工</b></td><td>通用散单智能兜底</td><td>3km 范围内空闲车辆按距离推荐</td><td><span class="badge p2">P2 兜底</span></td></tr>
+  </tbody>
+</table>
+<div class="note"><b>硬性风控</b>：超载超限、司机离线、车辆维修或超时一律禁止自动派单；固定司机休假自动顺延至备用司机。</div>
+</div>
+
+<div class="section">
+<h2>05 司机端 APP 流程闭环</h2>
+<div class="grid2">
+  <div class="card">
+    <b>[取货闭环]</b><br>
+    出车前往 ➜ 现场签到 ➜ 逐票扫码销账。<br>
+    · 全齐：系统自动完结销账。<br>
+    · 不齐：手动完结，填报原因并改约提货时间，已提单计提入账，未提单回归调度池。
+  </div>
+  <div class="card">
+    <b>[派货闭环]</b><br>
+    装车扫描 ➜ 出车行程确认 ➜ 到达现场签到 ➜ 客户签收拍照留痕 (正常签收 / 异常完结) ➜ 任务消失。
+  </div>
+</div>
+</div>
+
+</div>
+</div><!-- /os-window -->
+<script>
+function updateOsClock(){const now=new Date();const el=document.getElementById('osTime');if(el){const hh=String(now.getHours()).padStart(2,'0');const mm=String(now.getMinutes()).padStart(2,'0');el.textContent=`${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${hh}:${mm}`;}}
+updateOsClock();setInterval(updateOsClock,30000);
+</script>
+</body>
+</html>

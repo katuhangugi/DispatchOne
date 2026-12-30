@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DispatchOne 总览</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f1f5f9;color:#1e293b}
+.top{height:56px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:10}
+.logo{font-weight:800;font-size:15px}.logo span{color:#2563eb}
+.wrap{max-width:1440px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.btn{padding:7px 12px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-weight:500;font-size:12px;text-decoration:none;color:#1e293b;display:inline-flex}
+.btn.primary{background:#0f172a;color:#fff;border-color:#0f172a}
+.btn.secondary{background:#2563eb;color:#fff;border-color:#2563eb}
+iframe{width:100%;height:860px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.note{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:11px;margin:10px 0;color:#475569}
+.badge{padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">Dispatch<span>One</span> V2.4</div><div style="font-size:11px;color:#64748b">后台管理系统 + 司机端</div><div style="margin-left:auto;display:flex;gap:8px"><a class="btn" href="最终版_总览.html">线框版</a><a class="btn primary" href="真实版_后台模板.html" target="_blank">后台</a><a class="btn secondary" href="真实版_司机APP模板.html" target="_blank">司机端</a></div></div>
+<div class="wrap">
+<div class="note">后台：发货人联动地址栏 / 子单可改提货地址 / 联系人选填 / 调度池按日期排序 / 部分取货回池联动<br>司机端：出车取货-扫码销账-齐全自动销账/补齐手动完结 / 未提回池 / 首页可提货时间 / 派货双签收 / 签收后任务消失</div>
+<div class="grid">
+<div class="card">
+<h3 style="font-size:13px;font-weight:700">后台管理系统 <span class="badge">V2.4</span></h3>
+<p style="font-size:11px;color:#64748b;margin:6px 0">我的开单、调度池、客户地址池、派工策略、销账日志</p>
+<iframe src="真实版_后台模板.html"></iframe>
+</div>
+<div class="card">
+<h3 style="font-size:13px;font-weight:700">司机端 <span class="badge">流程驱动</span></h3>
+<p style="font-size:11px;color:#64748b;margin:6px 0">多地址聚合、部分取货回池、双类型签收</p>
+<iframe src="真实版_司机APP模板.html"></iframe>
+</div>
+</div>
+</div>
+</body>
+</html>

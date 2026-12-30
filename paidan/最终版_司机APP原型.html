@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>司机APP V2.4 - 部分取货回池+双签收</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:11px/1.5 "Courier New",Courier,monospace;background:#fff;color:#000;display:flex;justify-content:center;padding:8px}
+.phone{width:360px;border:2px solid #000;padding:5px;background:#fff}
+.screen{height:860px;border:1px solid #000;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.topbar{border-bottom:1px solid #000;padding:3px 6px;display:flex;justify-content:space-between;font-size:9px}
+.header{border-bottom:1px solid #000;padding:5px 6px;display:flex;justify-content:space-between;align-items:center}
+.content{flex:1;overflow:auto;padding:5px 5px 50px}
+.card{border:1px solid #000;padding:6px;margin-bottom:6px}
+.btn{border:1px solid #000;padding:5px 6px;background:#fff;cursor:pointer;font-family:inherit;font-size:10px;width:100%;text-align:center;margin-top:4px}
+.btn.primary{background:#000;color:#fff}
+.btn:disabled{opacity:.4}
+.view{display:none} .view.active{display:block}
+.bottom{height:44px;border-top:1px solid #000;display:flex;justify-content:space-around;align-items:center;background:#fff}
+.bottom a{font-size:10px;cursor:pointer;border:1px solid #000;padding:2px 6px}
+.bottom a.active{background:#000;color:#fff}
+.overlay{position:absolute;inset:0;background:#fff;z-index:10;display:none;flex-direction:column;border:2px solid #000}
+.overlay.show{display:flex}
+.mapbox{height:80px;border:1px dashed #000;display:flex;align-items:center;justify-content:center;font-size:9px;margin-bottom:5px}
+.small{font-size:9px;color:#333}
+.progress{height:6px;border:1px solid #000;display:flex;margin:3px 0}
+.progress-bar{height:100%;background:#000}
+.tag{border:1px solid #000;padding:1px 3px;font-size:9px;display:inline-block;margin-right:2px}
+</style>
+</head>
+<body>
+<div class="phone"><div class="screen" style="position:relative">
+<div class="topbar"><span>09:41</span><span>.... [电量]</span></div>
+
+<div id="view-home" class="view active">
+<div class="header"><div><b>[王师傅 豫A12345]</b><br><span class="small">今日 1车次 3地址 8票</span></div><span>[在线]</span></div>
+<div class="content">
+<div class="card" style="border:2px solid #000">
+<b>[首页醒目 可提货时间]</b><br>
+<span style="border:1px solid #000;background:#000;color:#fff;padding:1px 4px;font-size:10px">[今日可提 10:00前] 张三物流 3票</span><br>
+<span class="small">[明日可提 09:00] 建业建材 2票</span><br>
+<span class="small">[后天可提] 裕达国贸 1票</span>
+</div>
+<div class="card">
+<b>[今日车次 Trip-0830-01]</b> 3地址 8票 4.5吨<br>
+<div class="progress"><div class="progress-bar" style="width:33%"></div></div>
+<div class="small">1.张三物流 3票 [已扫2/3 部分] -> 2.建业 2票 -> 3.裕达 3票</div>
+</div>
+<div class="card">
+<b>[下一站 #1 张三物流]</b><br>
+经三路15号 3票 2.3吨<br><span class="small">可提货时间: 今日10:00前 [醒目]</span><br>
+<button class="btn primary" onclick="switchTab('pickup')">[执行取货任务]</button>
+</div>
+</div>
+</div>
+
+<div id="view-pickup" class="view">
+<div class="header"><b>[取货任务]</b><span class="small">按可提货时间排序</span></div>
+<div class="content" id="pickupContent"></div>
+</div>
+
+<div id="view-delivery" class="view">
+<div class="header"><b>[派货任务]</b><span class="small">装车->出车->签到->签收</span></div>
+<div class="content" id="deliveryContent"></div>
+</div>
+
+<div id="view-my" class="view">
+<div class="header"><b>[我的]</b></div>
+<div class="content"><div class="card">[统计] 本月 224票</div></div>
+</div>
+
+<div class="overlay" id="tripOverlay">
+<div class="header"><span style="cursor:pointer" onclick="closeTrip()">[&lt;返回]</span><b id="tripTitle">车次详情</b><span>[地图]</span></div>
+<div class="content" id="tripDetail"></div>
+<div style="padding:5px;border-top:1px solid #000"><button id="tripActionBtn" class="btn primary">[导航下一站]</button></div>
+</div>
+
+<div class="overlay" id="stopOverlay">
+<div class="header"><span style="cursor:pointer" onclick="closeStop()">[&lt;返回车次]</span><b id="stopTitle">地址详情</b><span id="stopStatus">[进行中]</span></div>
+<div class="content" id="stopDetail"></div>
+<div style="padding:5px;border-top:1px solid #000"><button id="stopActionBtn" class="btn primary">[下一步]</button></div>
+</div>
+
+<div class="overlay" id="partialModal">
+<div class="header"><b>[部分取货处理]</b><span style="cursor:pointer" onclick="closePartial()">[X]</span></div>
+<div class="content" id="partialContent"></div>
+<div style="padding:5px;border-top:1px solid #000"><button class="btn primary" onclick="confirmPartial()">[标注原因并手动完结 回归调度池]</button></div>
+</div>
+
+<div class="bottom">
+<a data-tab="home" class="active" onclick="switchTab('home')">[主页]</a>
+<a data-tab="pickup" onclick="switchTab('pickup')">[取货]</a>
+<a data-tab="delivery" onclick="switchTab('delivery')">[派货]</a>
+<a data-tab="my" onclick="switchTab('my')">[我的]</a>
+</div>
+
+</div></div>
+
+<script>
+const trips=[
+{
+ id:'Trip-0830-01',
+ total:{stops:3,tickets:8,weight:'4.5吨'},
+ stops:[
+  {seq:1, cust:'张三物流', addr:'经三路15号', tickets:3, weight:'2.3吨', time:'今日10:00前可提', status:'进行中', curStep:1,
+   waybills:[
+    {no:'SXJD015', w:'0.8吨', scanned:true},
+    {no:'SXJD016', w:'1.0吨', scanned:true},
+    {no:'SXJD018', w:'0.5吨', scanned:false, reason:''},
+   ],
+   steps:['出车取货','扫码销账','扫码齐全自动销账/补齐手动完结']
+  },
+  {seq:2, cust:'建业建材', addr:'十八里河A区12号', tickets:2, weight:'1.1吨', time:'明日09:00可提', status:'待执行', curStep:0,
+   waybills:[{no:'SXJD016', scanned:false},{no:'SXJD017', scanned:false}], steps:['出车取货','扫码销账','完结']
+  },
+ ]
+];
+
+const deliveryTrips=[
+{
+ id:'任务一 大张超市(师范店)', tickets:'1票10件200公斤', addr:'师范路10号', status:'待执行', curStep:0,
+ steps:['装车扫描','出车(行程出发确认)','签到(地址定位)','签收(拍照留痕)'],
+ waybills:['DP001 10件 200公斤']
+}
+];
+
+let currentTrip=null, currentStop=null, currentDelivery=null;
+
+function renderPickup(){
+ document.getElementById('pickupContent').innerHTML=trips.map(t=>`
+ <div class="card" style="border:2px solid #000">
+ <b>[${t.id}] ${t.total.stops}地址 ${t.total.tickets}票 ${t.total.weight}</b><br>
+ ${t.stops.map(s=>`<div class="small">[${s.seq}] ${s.cust} ${s.tickets}票 ${s.weight} [${s.status}] [${s.time}] 扫码:${s.waybills.filter(w=>w.scanned).length}/${s.waybills.length}</div>`).join('')}
+ <button class="btn primary" onclick="openTrip('${t.id}')">[查看车次详情]</button>
+ </div>`).join('');
+}
+function renderDelivery(){
+ document.getElementById('deliveryContent').innerHTML=deliveryTrips.map((t,i)=>`
+ <div class="card" style="border:2px solid #000">
+ <b>[${t.id}] ${t.tickets}</b><br><span class="small">${t.addr} [${t.status}]</span><br>
+ <div class="small">[流程] ${t.steps.join('->')}</div>
+ <button class="btn primary" onclick="openDelivery(${i})">[执行派货]</button>
+ </div>`).join('');
+}
+renderPickup(); renderDelivery();
+
+function switchTab(tab){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ document.getElementById('view-'+tab).classList.add('active');
+ document.querySelectorAll('.bottom a').forEach(a=>a.classList.remove('active'));
+ document.querySelector(`.bottom a[data-tab=${tab}]`).classList.add('active');
+}
+
+function openTrip(id){
+ currentTrip=trips[0];
+ document.getElementById('tripDetail').innerHTML=`
+ <div class="mapbox">[地图] 1->2->3路线</div>
+ ${currentTrip.stops.map(s=>`
+ <div style="border:1px solid #000;padding:6px;margin:6px 0;background:${s.status==='进行中'?'#eee':'#fff'}" onclick="openStop(${s.seq})">
+ <b>[${s.seq}] ${s.cust} ${s.tickets}票 ${s.weight} [${s.status}]</b><br>
+ <span class="small">[${s.time}] [醒目] ${s.addr}</span><br>
+ <span class="small">扫码: ${s.waybills.filter(w=>w.scanned).length}/${s.waybills.length} ${s.waybills.map(w=>w.no+ (w.scanned?'[已扫]':'[未扫]')).join(',')}</span><br>
+ <span class="small">[流程] ${s.steps.join('->')}</span>
+ </div>`).join('')}
+ `;
+ document.getElementById('tripOverlay').classList.add('show');
+}
+function closeTrip(){ document.getElementById('tripOverlay').classList.remove('show'); }
+
+function openStop(seq){
+ currentStop=currentTrip.stops.find(s=>s.seq===seq);
+ document.getElementById('stopTitle').textContent=`[#${currentStop.seq} ${currentStop.cust}]`;
+ document.getElementById('stopDetail').innerHTML=`
+ <div class="card">[地址] ${currentStop.addr}<br>[可提货时间 ${currentStop.time}] [醒目]<br>[${currentStop.weight} ${currentStop.tickets}票]</div>
+ <div class="card">[本地址运单 - 子单可改地址示例]<br>
+ ${currentStop.waybills.map(w=>`<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #000;padding:3px 0"><span>${w.no} ${w.w||''} ${w.scanned?'[已扫✓]':'[未扫]'}</span><span><select style="border:1px solid #000;font-size:9px"><option>${currentStop.addr}</option><option>[手动改地址]</option></select></span></div>`).join('')}
+ <button class="btn" onclick="scanTwo()">[模拟扫码2票]</button>
+ </div>
+ <div class="card">[流程]<br>
+ [1] 出车取货 ${currentStop.curStep>0?'[✓]':''}<br>
+ [2] 扫码销账 已扫${currentStop.waybills.filter(w=>w.scanned).length}/${currentStop.waybills.length}<br>
+ [3] 扫码齐全自动销账 / 补齐手动完结
+ </div>
+ `;
+ document.getElementById('stopOverlay').classList.add('show');
+ updateStopBtn();
+}
+function closeStop(){ document.getElementById('stopOverlay').classList.remove('show'); }
+
+function updateStopBtn(){
+ const btn=document.getElementById('stopActionBtn');
+ const scanned=currentStop.waybills.filter(w=>w.scanned).length;
+ const total=currentStop.waybills.length;
+ if(scanned===total){ btn.textContent='[扫码齐全 自动销账]'; }
+ else if(scanned>0){ btn.textContent=`[已扫${scanned}/${total} 扫码补齐手动完结]`; }
+ else{ btn.textContent='[出车取货 -> 下一步]'; }
+}
+
+function scanTwo(){
+ currentStop.waybills[0].scanned=true;
+ currentStop.waybills[1].scanned=true;
+ openStop(currentStop.seq);
+}
+
+document.getElementById('stopActionBtn').addEventListener('click',()=>{
+ const scanned=currentStop.waybills.filter(w=>w.scanned).length;
+ const total=currentStop.waybills.length;
+ if(scanned===0){
+   currentStop.curStep=1;
+   openStop(currentStop.seq);
+ }
+ else if(scanned===total){
+   // 自动销账
+   alert(`[自动销账] ${currentStop.cust} ${scanned}票已扫齐，网页不再显示，任务消失`);
+   currentStop.status='已完成';
+   closeStop(); openTrip();
+ }
+ else{
+   // 部分取货 -> 弹出原因+重约时间
+   openPartial();
+ }
+});
+
+function openPartial(){
+ const remain=currentStop.waybills.filter(w=>!w.scanned);
+ document.getElementById('partialContent').innerHTML=`
+ <div class="card">[部分取货] 已扫${currentStop.waybills.filter(w=>w.scanned).length}/${currentStop.waybills.length}<br>
+ 已扫运单销账，网页不再显示。<br>
+ 剩余未提：<br>
+ ${remain.map(w=>`<div>[${w.no}] 未提</div>`).join('')}
+ </div>
+ <div class="card">
+ [未提原因]<br>
+ <select id="reason" style="border:1px solid #000;width:100%;padding:4px"><option>客户无货</option><option>包装异常</option><option>拒收</option><option>改时间</option><option>其他</option></select><br>
+ [提货日期]<br>
+ <input type="date" id="reDate" style="border:1px solid #000;width:100%;padding:4px" value="2026-08-31"><br>
+ [备注]<br>
+ <input style="border:1px solid #000;width:100%;padding:4px" placeholder="选填">
+ </div>
+ <div class="card small">[联动同步] 同一地址3票，2票已销账隐藏，剩余1票标注原因+重约日期，手动完结后回归调度池，首页醒目显示可提货时间，调度池按日期排序</div>
+ `;
+ document.getElementById('partialModal').classList.add('show');
+}
+function closePartial(){ document.getElementById('partialModal').classList.remove('show'); }
+function confirmPartial(){
+ const reason=document.getElementById('reason').value;
+ const date=document.getElementById('reDate').value;
+ alert(`[手动完结] 剩余1票标注 [${reason}] 重约[${date}] 已回归调度池，按日期排序。首页将醒目显示可提货时间`);
+ closePartial(); closeStop();
+ currentStop.status='部分完成 回池';
+ openTrip();
+}
+
+// 派货
+function openDelivery(idx){
+ currentDelivery=deliveryTrips[idx];
+ document.getElementById('stopTitle').textContent=`[${currentDelivery.id}]`;
+ document.getElementById('stopDetail').innerHTML=`
+ <div class="card">[${currentDelivery.id}]<br>[${currentDelivery.tickets}]<br>${currentDelivery.addr}</div>
+ <div class="card">[流程] ${currentDelivery.steps.join('->')}<br>
+ [1] 装车扫描 ${currentDelivery.curStep>0?'[✓]':''}<br>
+ [2] 出车(行程出发确认) ${currentDelivery.curStep>1?'[✓]':''}<br>
+ [3] 签到(地址定位) ${currentDelivery.curStep>2?'[✓]':''}<br>
+ [4] 签收(拍照留痕)
+ </div>
+ <div class="card">[本票运单] ${currentDelivery.waybills.join(',')}</div>
+ `;
+ document.getElementById('stopOverlay').classList.add('show');
+ document.getElementById('stopActionBtn').textContent='[装车扫描 -> 下一步]';
+ document.getElementById('stopActionBtn').onclick=deliveryNext;
+}
+
+let deliveryStep=0;
+function deliveryNext(){
+ deliveryStep++;
+ if(deliveryStep===1){ document.getElementById('stopActionBtn').textContent='[出车确认 -> 下一步]'; }
+ else if(deliveryStep===2){ document.getElementById('stopActionBtn').textContent='[签到(定位) -> 下一步]'; }
+ else if(deliveryStep===3){
+   // 签收分两种
+   document.getElementById('stopDetail').innerHTML+=`
+   <div class="card" style="border:2px solid #000">
+   [签收类型]<br>
+   <button class="btn primary" onclick="finishDelivery('正常签收')">[正常签收 拍照留痕]</button>
+   <button class="btn" onclick="finishDelivery('异常完结')">[异常完结 写明原因]</button>
+   <div id="abnormal" style="display:none;margin-top:6px">[异常原因]<br><select style="border:1px solid #000;width:100%"><option>客户拒收</option><option>货损</option><option>少件</option><option>其他</option></select><br><input style="border:1px solid #000;width:100%;margin-top:4px" placeholder="写明原因"><br><button class="btn primary" style="margin-top:4px" onclick="finishDelivery('异常完结')">[确认异常完结]</button></div>
+   </div>`;
+   document.getElementById('stopActionBtn').style.display='none';
+ }
+}
+
+function finishDelivery(type){
+ alert(`[${type}] ${currentDelivery.id} 已完成，任务消失，界面不再显示。拍照留痕已保存`);
+ document.getElementById('stopOverlay').classList.remove('show');
+ deliveryStep=0;
+ document.getElementById('stopActionBtn').style.display='block';
+ document.getElementById('stopActionBtn').textContent='[装车扫描 -> 下一步]';
+ document.getElementById('stopActionBtn').onclick=deliveryNext;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>功能架构 - 最终版 线框</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px/1.6 "Courier New",Courier,monospace;background:#fff;color:#000}
+.top{border-bottom:2px solid #000;padding:10px 14px}
+.content{max-width:1000px;margin:0 auto;padding:12px}
+.section{border:1px solid #000;padding:10px;margin-bottom:10px}
+h2{font-size:12px;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:8px}
+h3{font-size:11px;margin:10px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:11px} th,td{border:1px solid #000;padding:4px 6px;text-align:left} th{background:#eee}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid #000;padding:6px}
+.flow{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;margin:6px 0} .node{border:1px solid #000;padding:3px 6px} .arrow{padding:3px}
+.note{border:1px dashed #000;padding:6px;font-size:11px;margin:6px 0}
+.btn{border:1px solid #000;padding:4px 8px;background:#fff;font-family:inherit;font-size:11px;text-decoration:none;color:#000;display:inline-block;margin-right:4px}
+.small{font-size:10px;color:#333}
+</style>
+</head>
+<body>
+<div class="top"><b>[DispatchOne V2.3 最终版 功能架构 - 线框版]</b><span class="small">内部精简版 去掉计费/抢单/门户/财务</span><span style="float:right"><a class="btn" href="最终版_总览.html">[原型总览]</a></span></div>
+<div class="content">
+
+<div class="section">
+<h2>[00 总体架构]</h2>
+<div class="flow"><span class="node">[客户库 高德]</span><span class="arrow">-></span><span class="node">[顺心同步]</span><span class="arrow">-></span><span class="node">[客服工作台补地址]</span><span class="arrow">-></span><span class="node">[派工策略]</span><span class="arrow">-></span><span class="node">[路由聚类车次]</span><span class="arrow">-></span><span class="node">[自动推司机]</span><span class="arrow">-></span><span class="node">[司机APP流程]</span></div>
+<div class="grid2" style="margin-top:8px">
+<div class="card">[数据底座] 客户/地址(必含lng/lat+高德分)/联系人/车辆/司机/顺心运单</div>
+<div class="card">[决策层] 归组引擎/高德编码/固定司机策略/货车规划/载重保护</div>
+</div>
+</div>
+
+<div class="section">
+<h2>[01 客户信息库 重点]</h2>
+<div class="grid2">
+<div class="card">[字段] 客户编码/名称/地址别名/省市区/详细地址/formatted/lng/lat/poi_id/confidence/联系人/手机/时间窗</div>
+<div class="card">[批量导入] 1上传预览 2去重(手机+相似地址>85%) 3异步高德编码500条/批 4确认入库 失败进待选点池</div>
+</div>
+<div class="note">[原则] 所有地址必须有坐标，未定位禁止派单。API：地理编码/逆地理/输入提示/POI/行政区划</div>
+</div>
+
+<div class="section">
+<h2>[02 客服工作台 零导入]</h2>
+<div class="flow"><span class="node">[顺心开单]</span><span class="arrow">-></span><span class="node">[Webhook秒级]</span><span class="arrow">-></span><span class="node">[按客户归组]</span><span class="arrow">-></span><span class="node">[老客户自动带出地址]</span><span class="arrow">-></span><span class="node">[补1次]</span><span class="arrow">-></span><span class="node">[直派司机]</span></div>
+<div class="small" style="margin-top:6px">- 同步：Webhook为主 + 每2分钟补拉 + 每晚对账<br>- 归组：客户编码/手机/公司名<br>- 直派：补完可直接选司机推送，1分钟开单到接单</div>
+</div>
+
+<div class="section">
+<h2>[03 自动派工策略 支持固定司机]</h2>
+<table><tr><th>策略</th><th>场景</th><th>示例</th><th>优先级</th></tr>
+<tr><td>客户固定</td><td>大客户专属</td><td>张三物流->王师傅(主)+李师傅(备)</td><td>P0</td></tr>
+<tr><td>地址固定</td><td>仓库固定</td><td>十八里河A区->赵师傅</td><td>P0</td></tr>
+<tr><td>区域固定</td><td>片区承包</td><td>经三路多边形->王师傅</td><td>P1</td></tr>
+<tr><td>就近派</td><td>兜底</td><td>3km内空闲</td><td>P2</td></tr>
+</table>
+<div class="note">硬保护：超载/离线/维修/超时禁止自动派。支持请假自动转备用。详见 [派工策略文档]</div>
+</div>
+
+<div class="section">
+<h2>[04 路由+车辆]</h2>
+<div class="grid2">
+<div class="card">[路由] 任务按距离<5km+时间窗聚类 -> 高德货车规划 -> 最优顺序1->2->3 -> 生成Trip车次</div>
+<div class="card">[车辆] 司机APP 15秒上报GPS(仅任务中) 状态 空闲/取货中/派货中/离线/维修 剩余载重 地图大屏 告警</div>
+</div>
+</div>
+
+<div class="section">
+<h2>[05 司机APP 4 Tab + 多地址聚合]</h2>
+<div class="grid2">
+<div class="card">[主页] 今日 取货票/吨/方 派货票/吨/方<br>当月 累计票/吨/方<br>下一任务</div>
+<div class="card">[取货/派货] 按车次聚合 1车次=多地址多订单<br>点车次看地图1->2->3路线 按序号列地址 每地址多运单批量扫码<br>流程：取货 出车->签到->装车拍照 派货 装车拍照->出车->签到->签收拍照 做完一家跳下一家</div>
+</div>
+</div>
+
+<div class="section" style="text-align:center">
+<span class="small">[最终版文件] 总览 / 后台原型 / 司机APP原型 / 派工策略 / 功能架构 (本文档)</span>
+</div>
+
+</div>
+</body>
+</html>

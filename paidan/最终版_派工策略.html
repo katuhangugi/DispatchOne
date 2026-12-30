@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>派工策略 - 最终版 线框</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px/1.5 "Courier New",Courier,monospace;background:#fff;color:#000}
+.top{border-bottom:2px solid #000;padding:8px 12px}
+.content{max-width:900px;margin:0 auto;padding:12px}
+.section{border:1px solid #000;padding:10px;margin-bottom:10px}
+h2{font-size:12px;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:11px} th,td{border:1px solid #000;padding:4px 6px} th{background:#eee}
+.card{border:1px solid #000;padding:6px;margin:6px 0}
+.note{border:1px dashed #000;padding:6px;font-size:11px;margin:6px 0}
+.code{border:1px solid #000;padding:8px;font-size:10px;white-space:pre-wrap;background:#f9f9f9}
+.flow{display:flex;gap:6px;flex-wrap:wrap;font-size:11px} .node{border:1px solid #000;padding:3px 6px} .arrow{padding:3px}
+</style>
+</head>
+<body>
+<div class="top"><b>[自动派工策略 V2.2 线框版]</b><span style="float:right">[支持固定司机+自动派工]</span></div>
+<div class="content">
+
+<div class="section">
+<h2>[是否支持？ 支持]</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+<div class="card">[固定关系] 客户->司机 地址->司机 区域->司机 线路->司机 支持主/备</div>
+<div class="card">[自动派工] 顺心同步->补地址->命中固定->自动推司机 0人工</div>
+<div class="card">[策略兜底] 固定司机休假/离线/超载 自动转派或回调度池</div>
+</div>
+<div class="flow" style="margin-top:8px"><span class="node">[顺心同步]</span><span class="arrow">-></span><span class="node">[补地址]</span><span class="arrow">-></span><span class="node">[命中固定?]</span><span class="arrow">-></span><span class="node">[检查状态载重]</span><span class="arrow">-></span><span class="node">[自动推送]</span></div>
+</div>
+
+<div class="section">
+<h2>[策略类型 6种]</h2>
+<table><tr><th>策略</th><th>场景</th><th>示例</th><th>优先级</th></tr>
+<tr><td>[1 客户固定]</td><td>大客户</td><td>张三物流->王师傅(主)+李师傅(备)</td><td>P0最高</td></tr>
+<tr><td>[2 地址固定]</td><td>仓库固定</td><td>十八里河A区->赵师傅</td><td>P0</td></tr>
+<tr><td>[3 区域固定]</td><td>片区承包</td><td>经三路片区多边形->王师傅</td><td>P1</td></tr>
+<tr><td>[4 就近派]</td><td>无固定兜底</td><td>3km内空闲按距离</td><td>P2</td></tr>
+<tr><td>[5 轮询]</td><td>负载均衡</td><td>今日吨数最少</td><td>P2</td></tr>
+</table>
+<div class="note">[优先级] P0固定 > P1区域 > P2智能 同级按客户>地址>区域匹配</div>
+</div>
+
+<div class="section">
+<h2>[决策引擎]</h2>
+<div class="code">函数 AutoDispatch(task):
+  可用司机 = 在线 && 非维修 && 剩余载重>=任务重量
+  按P0->P2匹配策略
+  for 策略 in 策略列表:
+    if 匹配(task):
+      候选 = 策略绑定司机 ∩ 可用司机
+      if 候选非空:
+        主司机可用 -> 派主司机
+        主不可用且有备用 -> 派备用
+        否则 -> 下一策略 或 进人工池
+  无命中 -> 就近派 或 轮询
+  都无 -> 进待调度池</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+<div class="card">[载重保护] 剩余<任务重量 禁止自动派</div>
+<div class="card">[状态保护] 离线>30分/维修/超12小时 禁止自动派</div>
+<div class="card">[时间窗] 到达会超预约 禁止自动派</div>
+<div class="card">[请假] 固定司机请假自动转备用 结束自动恢复</div>
+</div>
+</div>
+
+<div class="section">
+<h2>[客服体验]</h2>
+<div class="card">[场景1 老客户] 顺心开单张三物流3票 -> 秒级同步 命中客户固定王师傅 地址自动带出 载重检查通过 -> 自动推送 司机APP响新任务 客服看到[自动派工 客户固定]</div>
+<div class="card">[场景2 新地址] 新客户建业 -> 归组提示首次需补地址 -> 客服补1次 -> 检测到该地址固定赵师傅且空闲 -> 补完即自动派赵师傅</div>
+</div>
+
+</div>
+</body>
+</html>

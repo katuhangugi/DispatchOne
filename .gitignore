@@ -1,0 +1,36 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/
+.venv/
+venv/
+
+# JavaScript / Vite
+node_modules/
+dist/
+.vite/
+
+# Flutter / Dart
+driver_app/.dart_tool/
+driver_app/build/
+driver_app/.flutter-plugins
+driver_app/.flutter-plugins-dependencies
+driver_app/.packages
+
+# Local runtime output and tunnel binaries
+*.log
+ngrok-local/
+tunnel-*.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/

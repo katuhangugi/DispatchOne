@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DispatchOne 自动派工策略规范 - V2.4</title>
+<style>
+:root{
+  --primary:#2563eb;
+  --bg-page:#f8fafc;
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --border-color:#e2e8f0;
+  --radius-md:10px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:13.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#0f1923;
+  color:var(--text-main);
+  -webkit-font-smoothing:antialiased;
+}
+.os-taskbar{position:fixed;top:0;left:0;right:0;height:28px;background:#0d1117;display:flex;align-items:center;padding:0 12px;gap:8px;z-index:9999;border-bottom:1px solid rgba(255,255,255,0.06)}
+.os-taskbar-dots{display:flex;gap:5px;align-items:center}
+.os-dot{width:11px;height:11px;border-radius:50%;cursor:pointer}
+.os-dot.close{background:#ff5f57}.os-dot.min{background:#ffbd2e}.os-dot.max{background:#28c840}
+.os-taskbar-title{flex:1;text-align:center;font-size:11px;color:rgba(255,255,255,0.45);font-weight:500;pointer-events:none}
+.os-taskbar-right{font-size:10.5px;color:rgba(255,255,255,0.3)}
+.os-window{background:var(--bg-page);margin-top:28px;min-height:calc(100vh - 28px)}
+.top{
+  height:56px;
+  background:#fff;
+  border-bottom:1px solid var(--border-color);
+  padding:0 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.brand{font-size:16px;font-weight:800;color:#0f172a}
+.content{max-width:980px;margin:20px auto;padding:0 20px 40px}
+.section{
+  background:#fff;
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-md);
+  padding:18px 20px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow-sm);
+}
+h2{
+  font-size:14.5px;
+  font-weight:700;
+  color:#0f172a;
+  border-bottom:1px solid #f1f5f9;
+  padding-bottom:8px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h2::before{
+  content:"";
+  display:inline-block;
+  width:4px;
+  height:14px;
+  background:var(--primary);
+  border-radius:2px;
+}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0}
+th{background:#f8fafc;color:var(--text-muted);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--border-color);text-align:left}
+td{padding:9px 12px;border-bottom:1px solid #f1f5f9;color:#334155}
+.card{background:#f8fafc;border:1px solid var(--border-color);border-radius:8px;padding:12px;margin:6px 0}
+.note{background:#f8fafc;border-left:4px solid var(--primary);border-radius:6px;padding:10px 12px;font-size:12px;color:#334155;margin:8px 0}
+.code{
+  background:#0f172a;
+  color:#e2e8f0;
+  padding:14px;
+  border-radius:8px;
+  font-family:Consolas, Monaco, "Courier New", monospace;
+  font-size:12px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  margin:10px 0;
+}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.node{background:#eff6ff;color:var(--primary);border:1px solid #dbeafe;padding:4px 10px;border-radius:6px;font-weight:600;font-size:12px}
+.arrow{color:#94a3b8;font-weight:700}
+.badge{padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.badge.p0{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.badge.p1{background:#fffbeb;color:#d97706;border:1px solid #fde68a}
+.badge.p2{background:#eff6ff;color:var(--primary);border:1px solid #dbeafe}
+.btn{border:1px solid var(--border-color);padding:6px 12px;background:#fff;border-radius:6px;font-size:12px;text-decoration:none;color:#0f172a}
+.btn:hover{background:#f1f5f9}
+</style>
+</head>
+<body>
+<div class="os-taskbar">
+  <div class="os-taskbar-dots"><span class="os-dot close"></span><span class="os-dot min"></span><span class="os-dot max"></span></div>
+  <div class="os-taskbar-title">派工策略与算路决策 — DispatchOne V2.4 · 策略文档</div>
+  <div class="os-taskbar-right" id="osTime"></div>
+</div>
+<div class="os-window">
+<div class="top">
+  <div class="brand">DispatchOne V2.4 自动派工策略与算路决策</div>
+  <div><a class="btn" href="最终版_总览.html">返回原型总览 ↗</a></div>
+</div>
+<div class="content">
+
+<div class="section">
+<h2>01 派工模式核心能力</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+  <div class="card">
+    <b style="color:var(--primary)">[固定关系模型]</b><br>
+    <span class="small" style="color:var(--text-muted)">客户 ➜ 司机<br>提货地址 ➜ 司机<br>片区 ➜ 司机<br>全面支持主/备用司机机制</span>
+  </div>
+  <div class="card">
+    <b style="color:#059669">[全自动派工]</b><br>
+    <span class="small" style="color:var(--text-muted)">顺心开单 / Excel导入 ➜ 命中固定 ➜ 载重校验通过 ➜ 0人工干预直接下推司机APP</span>
+  </div>
+  <div class="card">
+    <b style="color:#d97706">[风控自动兜底]</b><br>
+    <span class="small" style="color:var(--text-muted)">固定司机请假 / 车辆维修 / 剩余载重不足时，自动转派备选司机或进入待调度池</span>
+  </div>
+</div>
+<div class="flow" style="margin-top:14px">
+  <span class="node">开单/导入</span><span class="arrow">➜</span>
+  <span class="node">高德精准定位</span><span class="arrow">➜</span>
+  <span class="node">命中固定关系?</span><span class="arrow">➜</span>
+  <span class="node">载重与在线校验</span><span class="arrow">➜</span>
+  <span class="node">自动推司机 / 入待调度池</span>
+</div>
+</div>
+
+<div class="section">
+<h2>02 策略优先级矩阵</h2>
+<table>
+  <thead><tr><th>策略名称</th><th>业务场景</th><th>实际规则示例</th><th>优先级权重</th></tr></thead>
+  <tbody>
+    <tr><td><b>客户固定专属派工</b></td><td>核心战略大客户保障</td><td>张三物流 ➜ 王师傅(主) + 李师傅(备)</td><td><span class="badge p0">P0 最高优先</span></td></tr>
+    <tr><td><b>地址固定点对点派工</b></td><td>建材市场 / 钢材园区</td><td>十八里河园区 ➜ 赵师傅</td><td><span class="badge p0">P0 最高优先</span></td></tr>
+    <tr><td><b>区域承包派工</b></td><td>网格片区专人揽收</td><td>金水区商圈多边形 ➜ 王师傅</td><td><span class="badge p1">P1 中级优先</span></td></tr>
+    <tr><td><b>3km 距离就近派工</b></td><td>无固定散客订单兜底</td><td>高德直线距离最近 + 空间载重满足</td><td><span class="badge p2">P2 智能兜底</span></td></tr>
+    <tr><td><b>运力负载轮询派工</b></td><td>司机收入与单量均衡</td><td>优先推送给今日提货吨数最少的司机</td><td><span class="badge p2">P2 负载均衡</span></td></tr>
+  </tbody>
+</table>
+<div class="note"><b>匹配规则</b>：严格遵循 P0 客户/地址固定 ➜ P1 区域固定 ➜ P2 就近/轮询。同一优先级内，客户绑定优于地址绑定。</div>
+</div>
+
+<div class="section">
+<h2>03 决策引擎计算伪代码</h2>
+<div class="code">函数 ExecuteAutoDispatch(waybillTask):
+    // 1. 筛选基础可用运力集合
+    可用司机集合 = 司机池.filter(司机 =>
+        司机.在线状态 == "在线接单" &&
+        司机.车辆状态 != "维修中" &&
+        司机.车辆剩余载重 >= waybillTask.重量
+    )
+
+    // 2. 按优先级由高到低匹配策略
+    for 策略 in [P0_客户固定, P0_地址固定, P1_区域固定]:
+        if 策略.命中(waybillTask):
+            候选司机 = 策略.绑定的主备司机 ∩ 可用司机集合
+            if 候选司机.存在主司机:
+                return 派发任务给(候选司机.主司机, 模式="自动派")
+            else if 候选司机.存在备司机:
+                return 派发任务给(候选司机.备司机, 模式="主离线转备用")
+    
+    // 3. 兜底策略计算
+    if 可用司机集合.非空:
+        最优就近司机 = 可用司机集合.sortBy(高德距离规划)[0]
+        return 派发任务给(最优就近司机, 模式="就近推荐")
+    
+    // 4. 全部未命中或运力不足
+    return 移入待调度池(waybillTask, 原因="当前无空闲运力，按预约时间排序待派")</div>
+</div>
+
+</div>
+</div><!-- /os-window -->
+<script>
+function updateOsClock(){const now=new Date();const el=document.getElementById('osTime');if(el){const hh=String(now.getHours()).padStart(2,'0');const mm=String(now.getMinutes()).padStart(2,'0');el.textContent=`${hh}:${mm}`}}
+setInterval(updateOsClock,1000);updateOsClock();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最终版V2.4总览 - 联动销账+回池</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:11px/1.5 "Courier New",Courier,monospace;background:#fff;color:#000}
+.top{border-bottom:2px solid #000;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.wrap{max-width:1440px;margin:auto;padding:8px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:8px}
+.card{border:1px solid #000;padding:8px}
+.btn{border:1px solid #000;padding:3px 8px;background:#fff;font-family:inherit;font-size:10px;text-decoration:none;color:#000;display:inline-block;margin-right:4px}
+iframe{width:100%;height:820px;border:1px solid #000;background:#fff}
+.note{border:1px dashed #000;padding:6px;font-size:10px;margin:6px 0}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><b>[V2.4 最终版]</b><span>发货人联动地址栏 / 子单可改地址 / 联系人选填 / 部分取货回池 / 双签收</span><div style="margin-left:auto"><a class="btn" href="最终版_功能架构.html">[架构]</a><a class="btn" href="最终版_派工策略.html">[策略]</a></div></div>
+<div class="wrap">
+<div class="note">
+<b>[本次修改5点]</b><br>
+1.发货人联动地址池匹配 增加联动地址栏目<br>
+2.运单明细子订单 每一个可变更提货地址 手动修改<br>
+3.提货地址联系人 选填 非必填<br>
+4.司机端取货：出车取货->扫码销账->齐全自动销账->补齐手动完结 未提取回调度池 按提货时间重指派 同一地址3票取2票 2票销账隐藏 1票标注原因+重约日期 手动完结回池 首页醒目显示可提货时间 调度池按日期排序<br>
+5.派货：大张超市1票10件200公斤 装车扫描->出车->签到(定位)->签收(拍照) 签收分正常/异常完结 签收后任务消失
+</div>
+<div class="grid">
+<div class="card">
+<h3>[后台V2.4]</h3>
+<div style="margin:4px 0"><a class="btn" href="最终版_后台原型.html" target="_blank">[全屏后台V2.4]</a></div>
+<iframe src="最终版_后台原型.html"></iframe>
+</div>
+<div class="card">
+<h3>[司机APP V2.4]</h3>
+<div style="margin:4px 0"><a class="btn" href="最终版_司机APP原型.html" target="_blank">[全屏司机APP V2.4]</a> 测试：取货点2票扫码->部分回池 / 派货选正常/异常签收</div>
+<iframe src="最终版_司机APP原型.html"></iframe>
+</div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DispatchOne 司机工作台 - V2.4</title>
+<style>
+:root{
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --success:#059669;
+  --success-bg:#ecfdf5;
+  --warning:#d97706;
+  --warning-bg:#fffbeb;
+  --danger:#dc2626;
+  --danger-bg:#fef2f2;
+  --bg-app:#f8fafc;
+  --card-bg:#ffffff;
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --border-color:#e2e8f0;
+  --radius-sm:6px;
+  --radius-md:12px;
+  --radius-lg:18px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+  background:linear-gradient(135deg,#0f0c29 0%,#302b63 50%,#24243e 100%);
+  color:var(--text-main);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:32px 20px;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+  overflow:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(120,80,255,0.12) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 20%,rgba(37,99,235,0.1) 0%,transparent 50%);
+  pointer-events:none;
+}
+.mobile-env-bar{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-bottom:20px;
+  color:rgba(255,255,255,0.85);
+  text-shadow:0 1px 4px rgba(0,0,0,0.4);
+}
+.mobile-env-time{
+  font-size:42px;
+  font-weight:200;
+  letter-spacing:2px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.1;
+}
+.mobile-env-date{
+  font-size:13px;
+  font-weight:400;
+  opacity:0.75;
+  margin-top:2px;
+  letter-spacing:0.5px;
+}
+.mobile-env-label{
+  margin-top:10px;
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:0.5;
+  font-weight:600;
+}
+/* 旗舰手机外壳 */
+.phone{
+  width:380px;
+  max-width:100%;
+  background:#1e293b;
+  border-radius:44px;
+  padding:12px;
+  box-shadow:0 25px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.1) inset;
+}
+.screen{
+  height:780px;
+  background:var(--bg-app);
+  border-radius:34px;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.05);
+}
+/* 顶部状态栏与灵动岛 */
+.topbar{
+  height:36px;
+  background:#fff;
+  padding:0 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11px;
+  font-weight:600;
+  color:#0f172a;
+  border-bottom:1px solid #f1f5f9;
+}
+.notch{
+  width:96px;
+  height:18px;
+  background:#0f172a;
+  border-radius:12px;
+  margin:0 auto;
+}
+/* 导航头部 */
+.header{
+  padding:12px 16px;
+  background:#fff;
+  border-bottom:1px solid var(--border-color);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.content{
+  flex:1;
+  overflow:auto;
+  padding:12px 12px 72px;
+}
+.card{
+  background:var(--card-bg);
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-md);
+  padding:12px 14px;
+  margin-bottom:10px;
+  box-shadow:var(--shadow-sm);
+}
+/* 按钮规范 */
+.btn{
+  border:0;
+  padding:9px 14px;
+  border-radius:8px;
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  width:100%;
+  text-align:center;
+  margin-top:6px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  transition:all .15s ease;
+}
+.btn.primary{
+  background:var(--primary);
+  color:#fff;
+  box-shadow:0 2px 6px rgba(37,99,235,0.25);
+}
+.btn.primary:hover{
+  background:var(--primary-hover);
+}
+.btn.dark{
+  background:#0f172a;
+  color:#fff;
+}
+.btn.danger{
+  background:var(--danger);
+  color:#fff;
+}
+.btn.success{
+  background:var(--success);
+  color:#fff;
+}
+.btn.outline{
+  background:#fff;
+  border:1px solid var(--border-color);
+  color:var(--text-main);
+}
+.btn.outline:hover{
+  background:#f8fafc;
+}
+.btn:disabled{
+  opacity:0.45;
+  cursor:not-allowed;
+}
+.view{display:none} .view.active{display:block}
+
+/* 底部导航栏 */
+.bottom{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:58px;
+  background:#fff;
+  border-top:1px solid var(--border-color);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:15;
+}
+.bottom a{
+  font-size:11px;
+  cursor:pointer;
+  text-align:center;
+  color:var(--text-muted);
+  font-weight:500;
+  padding:6px 12px;
+  border-radius:6px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  text-decoration:none;
+}
+.bottom a.active{
+  color:var(--primary);
+  font-weight:700;
+}
+/* 全屏浮层 Overlay */
+.overlay{
+  position:absolute;
+  inset:0;
+  background:var(--bg-app);
+  z-index:30;
+  display:none;
+  flex-direction:column;
+}
+.overlay.show{display:flex}
+.overlay-head{
+  padding:12px 16px;
+  background:#fff;
+  border-bottom:1px solid var(--border-color);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+/* 地图与路线卡片 */
+.mapbox{
+  height:120px;
+  background:#f1f5f9;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  color:var(--text-muted);
+  border:1px dashed #cbd5e1;
+  margin-bottom:8px;
+}
+.stop-card{
+  border:1px solid var(--border-color);
+  border-radius:10px;
+  padding:10px 12px;
+  margin:8px 0;
+  cursor:pointer;
+  transition:all .15s ease;
+  background:#fff;
+}
+.stop-card:hover{
+  border-color:var(--primary);
+}
+.stop-card.active{
+  border:2px solid var(--primary);
+  background:var(--bg-app);
+}
+.stop-card.done{
+  opacity:0.65;
+  background:#f8fafc;
+  border:1px dashed var(--border-color);
+}
+.progress{
+  height:6px;
+  background:#e2e8f0;
+  border-radius:999px;
+  overflow:hidden;
+  margin:6px 0;
+}
+.progress-bar{
+  height:100%;
+  background:var(--primary);
+  border-radius:999px;
+  transition:width .3s ease;
+}
+.small{font-size:11.5px;color:var(--text-muted)}
+.tabs{
+  background:#f1f5f9;
+  padding:2px;
+  border-radius:8px;
+  display:inline-flex;
+}
+.tabs span{
+  padding:3px 10px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:11px;
+  font-weight:600;
+  color:var(--text-muted);
+}
+.tabs span.active{
+  background:#fff;
+  color:var(--text-main);
+  box-shadow:0 1px 2px rgba(0,0,0,0.06);
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 7px;
+  border-radius:4px;
+  font-size:10.5px;
+  font-weight:600;
+}
+.badge.ok{background:var(--success-bg);color:var(--success);border:1px solid #a7f3d0}
+.badge.warn{background:var(--warning-bg);color:var(--warning);border:1px solid #fde68a}
+.badge.info{background:#eff6ff;color:var(--primary);border:1px solid #dbeafe}
+.badge.danger{background:var(--danger-bg);color:var(--danger);border:1px solid #fecaca}
+.input{
+  border:1px solid var(--border-color);
+  padding:7px 10px;
+  width:100%;
+  font-family:inherit;
+  font-size:12px;
+  border-radius:6px;
+  outline:none;
+}
+.input:focus{
+  border-color:var(--primary);
+}
+
+/* 平台切换器 (iOS vs Android) */
+.mobile-platform-switcher{
+  display:flex;
+  gap:10px;
+  margin-bottom:14px;
+  background:rgba(255,255,255,0.08);
+  padding:5px 8px;
+  border-radius:30px;
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 4px 12px rgba(0,0,0,0.25);
+}
+.plat-btn{
+  border:none;
+  background:transparent;
+  color:rgba(255,255,255,0.75);
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+.plat-btn:hover{color:#fff}
+.plat-btn.active{
+  background:#fff;
+  color:#0f172a;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* 手机外壳: iOS 与 Android 区分 */
+.phone.ios{
+  border-radius:54px;
+  background:#1c1917;
+  padding:14px;
+  box-shadow:0 30px 80px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.18) inset;
+}
+.phone.android{
+  border-radius:36px;
+  background:#18181b;
+  padding:10px;
+  box-shadow:0 25px 65px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.12) inset;
+}
+
+/* 顶部状态栏与摄像头 */
+.notch.ios{
+  width:110px;
+  height:24px;
+  background:#000;
+  border-radius:16px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:all .25s cubic-bezier(0.4,0,0.2,1);
+}
+.notch.ios.expanded{
+  width:220px;
+  height:32px;
+  border-radius:20px;
+}
+.notch.android{
+  width:12px;
+  height:12px;
+  background:#000;
+  border-radius:50%;
+  margin:0 auto;
+}
+
+/* 角色切换胶囊 (司机端 vs 货主端) */
+.user-role-bar{
+  background:#f1f5f9;
+  border-bottom:1px solid var(--border-color);
+  padding:6px 12px;
+  display:flex;
+  gap:8px;
+}
+.role-pill-btn{
+  flex:1;
+  border:none;
+  background:transparent;
+  padding:5px 0;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--text-muted);
+  border-radius:6px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.role-pill-btn.active{
+  background:#fff;
+  color:var(--primary);
+  box-shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* 底部系统操作栏 (iOS Home横条 vs Android 虚拟三键) */
+.bottom-system-bar{
+  background:#fff;
+  border-top:1px solid #f1f5f9;
+}
+.ios-indicator{
+  width:130px;
+  height:5px;
+  background:#0f172a;
+  border-radius:999px;
+  margin:8px auto 6px;
+  opacity:0.8;
+}
+.android-nav-trio{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  height:32px;
+  color:#64748b;
+  font-size:14px;
+}
+
+/* 货主端专属卡片样式 */
+.tracking-step-line{
+  position:relative;
+  padding-left:22px;
+  margin-bottom:14px;
+}
+.tracking-step-line::before{
+  content:'';
+  position:absolute;
+  left:6px;
+  top:8px;
+  bottom:-14px;
+  width:2px;
+  background:#e2e8f0;
+}
+.tracking-step-line:last-child::before{display:none}
+.tracking-dot{
+  position:absolute;
+  left:2px;
+  top:4px;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--primary);
+  box-shadow:0 0 0 3px #dbeafe;
+}
+</style>
+</head>
+<body>
+
+<!-- 移动平台切换器 (Android / iOS / PWA真机) -->
+<div class="mobile-platform-switcher">
+  <button class="plat-btn active" id="btnIos" onclick="switchMobilePlatform('ios')">🍎 Apple iOS (iPhone 16 Pro)</button>
+  <button class="plat-btn" id="btnAndroid" onclick="switchMobilePlatform('android')">🤖 Google Android (Material You)</button>
+  <button class="plat-btn" onclick="openInstallModal()">📲 真机运行 / 扫码安装</button>
+</div>
+
+<div class="mobile-env-bar">
+  <div class="mobile-env-time" id="envTime">09:41</div>
+  <div class="mobile-env-date" id="envDate">周五 · 2026年10月17日</div>
+  <div class="mobile-env-label" id="envLabel">Apple iOS 18 · iPhone 16 Pro 旗舰真机体验</div>
+</div>
+
+<div class="phone ios" id="phoneContainer">
+<div class="screen">
+
+  <!-- 手机原生状态栏 -->
+  <div class="topbar" id="mobileTopbar">
+    <span id="statusBarTime">09:41</span>
+    <div class="notch ios" id="phoneNotch" onclick="toggleDynamicIsland()" title="点击展开/收起灵动岛"></div>
+    <span id="statusBarIcons">5G 📶 100% 🔋</span>
+  </div>
+
+  <!-- 双端用户角色切换器 (司机作业端 vs 货主客户预约端) -->
+  <div class="user-role-bar">
+    <button class="role-pill-btn active" id="btnRoleDriver" onclick="switchUserRole('driver')">🚚 司机端 (Driver)</button>
+    <button class="role-pill-btn" id="btnRoleCustomer" onclick="switchUserRole('customer')">📦 货主端 (Shipper / User)</button>
+  </div>
+
+  <!-- [1] 主页 -->
+  <div id="view-home" class="view active">
+    <div class="header">
+      <div>
+        <b style="font-size:14px">王师傅 · 豫A12345</b><br>
+        <span class="small">今日 1 车次 · 3 提货地址 · 8 票</span>
+      </div>
+      <span class="badge ok">● 在线接单</span>
+    </div>
+    <div class="content">
+      
+      <!-- 醒目改期提货提醒 (截图3批注) -->
+      <div id="homeRescheduleAlert" class="card" style="border:1px solid #fecaca;background:#fff5f5;display:none">
+        <b style="color:var(--danger);font-size:12.5px">🔔 调度提醒：存在改约次日提货任务</b><br>
+        <span class="small" id="homeAlertText" style="color:#991b1b;margin-top:4px;display:block">
+          张三物流 SXJD018 (0.8吨) 客户改约明天 08:30，已自动退回调度池，届时系统重新排班推送！
+        </span>
+      </div>
+
+      <!-- 计提提成看板 (现代卡片设计) -->
+      <div class="card" style="background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%);color:#fff;border:0">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;color:#94a3b8;font-weight:600">我的运费计提收入看板</span>
+          <span style="background:rgba(255,255,255,0.15);padding:2px 8px;border-radius:12px;font-size:10px;font-weight:600">按吨自动结算</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:8px">
+            <span style="font-size:11px;color:#cbd5e1">今日已销账提成</span>
+            <div style="font-size:20px;font-weight:700;color:#34d399;margin-top:2px" id="homeTodayIncome">¥ 51.20</div>
+            <span class="small" style="color:#94a3b8;font-size:10px" id="homeTodayRate">2票 / 1.6吨 (纸箱32元/吨)</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);padding:10px;border-radius:8px">
+            <span style="font-size:11px;color:#cbd5e1">10月累计提成</span>
+            <div style="font-size:20px;font-weight:700;color:#60a5fa;margin-top:2px">¥ 4,896.00</div>
+            <span class="small" style="color:#94a3b8;font-size:10px">本月已完成 156 吨</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 今日车次执行卡片 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>今日车次 Trip-0830-01</b>
+          <span class="small">进度: <b id="homeProgressText" style="color:var(--primary)">1/3</b></span>
+        </div>
+        <div class="progress"><div class="progress-bar" id="homeProgressBar" style="width:33%"></div></div>
+        <div class="small" style="margin-top:4px">
+          1.张三物流(3票) ➜ 2.某某木架(2票) ➜ 3.裕达国贸(3票)
+        </div>
+      </div>
+
+      <!-- 下一站任务卡片 -->
+      <div class="card" style="border-left:4px solid var(--primary)">
+        <div style="display:flex;justify-content:space-between">
+          <b>下一站提货任务</b>
+          <span class="badge warn">待前往</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:700;margin:4px 0">张三物流 · 经三路15号 鑫苑广场</div>
+        <div class="small">3 票 · 2.4吨 · 纸箱包装 (提成 <b>32元/吨</b>) · 距此 1.2km</div>
+        <button class="btn primary" onclick="switchTab('pickup');openTrip('Trip-0830-01')">立即出车取货</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- [2] 取货任务 Tab (截图3核心：联动同步、齐销、不齐退回) -->
+  <div id="view-pickup" class="view">
+    <div class="header">
+      <div>
+        <b style="font-size:14px">取货任务列表</b><br>
+        <span class="small">车次聚合 · 一趟跑多家</span>
+      </div>
+      <div class="tabs"><span class="active">按车次</span><span>按地址</span></div>
+    </div>
+    <div class="content" id="pickupContent"></div>
+  </div>
+
+  <!-- [3] 派货任务 Tab (截图4核心：装车->出车->签到->正常/异常签收) -->
+  <div id="view-delivery" class="view">
+    <div class="header">
+      <b style="font-size:14px">派货配送任务</b>
+      <span class="badge info" id="deliveryBadge">1车次 1收货点</span>
+    </div>
+    <div class="content" id="deliveryContent">
+      <div class="card" id="delivTripCard" style="border-left:4px solid var(--success)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>Trip-D01 · 配送车次</b>
+          <span class="badge ok">待执行</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:700;margin:6px 0">大张超市 (师范店)</div>
+        <div class="small">1 票 10 件 200公斤 (0.2吨) · 洛阳师范学院东门</div>
+        <button class="btn dark" onclick="openDeliveryDetail()">查看派货流转并执行</button>
+      </div>
+      <div id="delivEmptyText" class="card hidden" style="text-align:center;padding:32px 16px">
+        <div style="font-size:24px;margin-bottom:6px">🎉</div>
+        <b>当前无待派货任务</b><br>
+        <span class="small">所有配送订单已全部正常签收完结！</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- [4] 我的 Tab -->
+  <div id="view-my" class="view">
+    <div class="header"><b style="font-size:14px">司机个人中心</b></div>
+    <div class="content">
+      <div class="card" style="display:flex;align-items:center;gap:12px">
+        <div style="width:46px;height:46px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">王</div>
+        <div>
+          <b style="font-size:14px">王师傅 (豫A12345)</b><br>
+          <span class="small">4.2米厢式货车 · 额定 5.0吨 · 自营一车队</span>
+        </div>
+      </div>
+      <div class="card">
+        <b style="font-size:13px">10月计提提成明细核算</b>
+        <div style="margin:10px 0;line-height:1.7" class="small">
+          · 纸箱包装 (张三物流等 32元/吨): 82.0 吨 ➜ <b>¥ 2,624.00</b><br>
+          · 木架包装 (某某木架等 22元/吨): 74.0 吨 ➜ <b>¥ 1,628.00</b><br>
+          · 派件准时到达奖励: <b>¥ 644.00</b><br>
+          <div style="border-top:1px dashed var(--border-color);margin-top:6px;padding-top:6px;font-size:13px;color:var(--text-main)">
+            当月应发总提成：<b style="color:var(--success);font-size:16px">¥ 4,896.00</b>
+          </div>
+        </div>
+        <button class="btn outline" onclick="alert('月度计提明细账单已生成！')">查看每日收入流水</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹层 A: 车次详情 Overlay (取货列表) -->
+  <div class="overlay" id="tripOverlay">
+    <div class="overlay-head">
+      <span style="cursor:pointer;font-weight:700;font-size:13px" onclick="closeTrip()">◀ 返回</span>
+      <b id="tripTitle" style="font-size:13.5px">车次详情</b>
+      <span class="badge info">高德规划中</span>
+    </div>
+    <div class="content" id="tripDetail"></div>
+    <div style="padding:10px;background:#fff;border-top:1px solid var(--border-color)">
+      <button id="tripActionBtn" class="btn primary" onclick="autoNavNext()">高德货车导航下一站</button>
+    </div>
+  </div>
+
+  <!-- 弹层 B: 单个提货地址详情 Overlay (张三物流 3票 2.3吨 联动执行与扫码) -->
+  <div class="overlay" id="stopOverlay">
+    <div class="overlay-head">
+      <span style="cursor:pointer;font-weight:700;font-size:13px" onclick="closeStop()">◀ 返回车次</span>
+      <b id="stopTitle" style="font-size:13.5px">提货作业</b>
+      <span id="stopStatus" class="badge warn">出车中</span>
+    </div>
+    <div class="content" id="stopDetail"></div>
+    <div style="padding:10px;background:#fff;border-top:1px solid var(--border-color)">
+      <button id="stopActionBtn" class="btn primary">确认出车</button>
+    </div>
+  </div>
+
+  <!-- 弹层 C: 扫码不齐手动完结弹窗 (截图3核心：标注原因及改约提货时间，退回调度池) -->
+  <div class="overlay" id="partialModal" style="background:rgba(15,23,42,0.6);backdrop-filter:blur(2px);justify-content:center;align-items:center;padding:16px;display:none">
+    <div style="background:#fff;border-radius:var(--radius-lg);width:100%;max-width:330px;padding:16px;box-shadow:var(--shadow-md)">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-color);padding-bottom:8px">
+        <b style="font-size:13.5px">扫码不齐手动完结</b>
+        <span style="cursor:pointer;font-weight:700;color:var(--text-muted)" onclick="closePartialModal()">✕</span>
+      </div>
+      <div style="margin:10px 0" class="small">
+        已提取销账：<b style="color:var(--success)">2 票 (1.6吨)</b><br>
+        未提运单：<b style="color:var(--danger)" id="unpickedBillText">SXJD018 (0.8吨)</b>
+      </div>
+      
+      <div class="card" style="margin:8px 0;background:#fff5f5;border-color:#fecaca">
+        <label class="small" style="color:var(--danger);font-weight:600">1. 未提取货物原因标注</label>
+        <select class="input" id="unpickedReason" style="margin-top:4px">
+          <option value="仓库货物未备齐，客户改约时间">仓库货物未备齐，客户改约时间</option>
+          <option value="外包装破损严重，客户要求换箱重发">外包装破损严重，客户要求换箱重发</option>
+          <option value="厂区关门下班 / 无人对接">厂区关门下班 / 无人对接</option>
+          <option value="车辆超载放不下，留待次日拉">车辆超载放不下，留待次日拉</option>
+        </select>
+      </div>
+
+      <div class="card" style="margin:8px 0">
+        <label class="small" style="font-weight:600">2. 客户预约重新提货时间</label>
+        <span class="small" style="display:block;margin:2px 0;color:var(--text-muted)">任务将退回调度池并以此时间排序：</span>
+        <input class="input" type="text" id="unpickedDate" value="2026-10-17 08:30" style="margin-top:4px">
+      </div>
+
+      <div class="small" style="color:var(--text-muted);line-height:1.4;margin:8px 0">
+        📌 确认后：已提 2 票入账提成 <b>¥ 51.20</b>，未提单号自动回归后台调度池，次日重新排单。
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn outline" style="flex:1" onclick="closePartialModal()">返回扫码</button>
+        <button class="btn danger" style="flex:1" onclick="confirmPartialFinish()">确认退回调度池</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹层 D: 派货全流程 Overlay (截图4：装车扫描->出车出发->签到定位->正常签收/异常完结) -->
+  <div class="overlay" id="deliveryOverlay">
+    <div class="overlay-head">
+      <span style="cursor:pointer;font-weight:700;font-size:13px" onclick="closeDelivery()">◀ 返回</span>
+      <b style="font-size:13.5px">大张超市 (师范店) 派送</b>
+      <span class="badge info" id="delivStepBadge">1.装车扫描</span>
+    </div>
+    <div class="content" id="deliveryDetail"></div>
+    <div style="padding:10px;background:#fff;border-top:1px solid var(--border-color)" id="deliveryActionContainer"></div>
+  </div>
+
+  <!-- [5] 货主端 - 快速寄件预约 (Customer Booking) -->
+  <div id="view-cust-booking" class="view" style="display:none">
+    <div class="header">
+      <div>
+        <b style="font-size:14px">发货预约 · 极速指派</b><br>
+        <span class="small">高德地图秒级反查 · 顺心干支网直连</span>
+      </div>
+      <span class="badge ok">企业协议货主</span>
+    </div>
+    <div class="content" style="padding:12px">
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-weight:700;font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <span style="color:var(--primary)">📍</span> 提货地址与联系人
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div>
+            <label class="small">发货单位 / 客户名称</label>
+            <input class="input" id="custShipperName" value="张三物流 (洛阳高新产业园分仓)">
+          </div>
+          <div>
+            <label class="small">提货详细地址</label>
+            <input class="input" id="custPickupAddress" value="洛阳市经开区太康东路88号智能装备园A区1号门">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label class="small">发货联系人</label>
+              <input class="input" id="custContactName" value="张经理">
+            </div>
+            <div>
+              <label class="small">联系电话</label>
+              <input class="input" id="custContactPhone" value="139-3882-9901">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-weight:700;font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:6px">
+          <span style="color:var(--success)">📦</span> 货物信息与包装品类
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:8px">
+            <div>
+              <label class="small">货物名称</label>
+              <input class="input" id="custGoodsName" value="精密电子控制板 (防潮封存)">
+            </div>
+            <div>
+              <label class="small">包装类型</label>
+              <select class="input" id="custPackCategory">
+                <option value="纸箱" selected>纸箱 (32元/吨基准)</option>
+                <option value="木架">木架 (22元/吨基准)</option>
+                <option value="托盘">托盘整托</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label class="small">预估总重量 (kg)</label>
+              <input class="input" type="number" id="custWeightKg" value="850">
+            </div>
+            <div>
+              <label class="small">预估体积 (m³)</label>
+              <input class="input" type="number" id="custVolumeCbm" value="2.2">
+            </div>
+          </div>
+          <div>
+            <label class="small">预约期望上门提货时间</label>
+            <input class="input" id="custAppointTime" value="2026-10-17 14:30">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn primary" style="width:100%;padding:12px;font-size:13px;border-radius:10px" onclick="submitCustomerBooking()">🚀 立即提交提货预约 (直通调度池)</button>
+    </div>
+  </div>
+
+  <!-- [6] 货主端 - 实时运单追踪 (Customer Live Tracking) -->
+  <div id="view-cust-tracking" class="view" style="display:none">
+    <div class="header">
+      <div>
+        <b style="font-size:14px">全流程在途可视化追踪</b><br>
+        <span class="small">单号：SXJD018 · 顺心秒级LBS定位</span>
+      </div>
+      <span class="badge info">提货在途中</span>
+    </div>
+    <div class="content" style="padding:12px">
+      
+      <!-- 司机卡片与高德距离 -->
+      <div class="card" style="margin-bottom:10px;background:linear-gradient(135deg,#eff6ff 0%,#fff 100%);border-color:#bfdbfe">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">张</div>
+            <div>
+              <div style="font-weight:800;font-size:13.5px">张强师傅 · 金牌承运</div>
+              <div class="small" style="color:var(--text-muted)">车牌：<b>豫A·88F21</b> (4.2米厢式)</div>
+            </div>
+          </div>
+          <a href="tel:13800138000" class="btn" style="padding:6px 10px;font-size:11px;background:#fff;border-color:#93c5fd;color:var(--primary)">📞 拨打</a>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #bfdbfe;display:flex;justify-content:space-between;align-items:center">
+          <span class="small" style="color:var(--text-muted)">高德开放平台实时测距：</span>
+          <b style="color:var(--primary);font-size:13px">预计 12 分钟送达 (距您 3.2km)</b>
+        </div>
+      </div>
+
+      <!-- 高德地图实时位置模拟 -->
+      <div class="card" style="margin-bottom:10px;padding:0;overflow:hidden">
+        <div style="height:150px;background:linear-gradient(135deg,#e2e8f0 0%,#cbd5e1 100%);position:relative;display:flex;align-items:center;justify-content:center">
+          <div style="position:absolute;inset:0;opacity:0.25;background-image:radial-gradient(#0f172a 1px,transparent 1px);background-size:14px 14px"></div>
+          <div style="position:absolute;top:20px;left:40px;background:#fff;padding:4px 8px;border-radius:12px;font-size:10px;font-weight:700;box-shadow:0 2px 4px rgba(0,0,0,0.15)">🏢 装备园A区 (您的提货点)</div>
+          <div style="position:absolute;top:70px;left:130px;background:#2563eb;color:#fff;padding:4px 10px;border-radius:20px;font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:4px;box-shadow:0 3px 8px rgba(37,99,235,0.4)">
+            🚚 豫A·88F21 (距您3.2km)
+          </div>
+          <div style="font-size:11px;color:#475569;font-weight:600">🗺️ 高德开放平台 LBS 路径规划实时图层</div>
+        </div>
+      </div>
+
+      <!-- 时间线节点 -->
+      <div class="card">
+        <div style="font-weight:700;font-size:13px;margin-bottom:12px">履约进度时间轴</div>
+        <div class="tracking-step-line">
+          <span class="tracking-dot"></span>
+          <div style="font-weight:700;font-size:12px">司机已接单 · 正在驱车前往</div>
+          <div class="small" style="color:var(--text-muted)">2026-10-17 08:35 · 豫A·88F21 已从郑州中转场出发</div>
+        </div>
+        <div class="tracking-step-line">
+          <span class="tracking-dot" style="background:#94a3b8;box-shadow:none"></span>
+          <div style="font-weight:700;font-size:12px;color:var(--text-muted)">到达现场 · 扫码装车</div>
+          <div class="small" style="color:var(--text-muted)">预计 08:50 抵达现场，请保持联系电话畅通</div>
+        </div>
+        <div class="tracking-step-line">
+          <span class="tracking-dot" style="background:#94a3b8;box-shadow:none"></span>
+          <div style="font-weight:700;font-size:12px;color:var(--text-muted)">干支线运输与送达签收</div>
+          <div class="small" style="color:var(--text-muted)">送达后即刻生成电子回单与纸箱32元/吨计提凭证</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部Tab导航: 司机端模式 -->
+  <div class="bottom" id="driverBottomNav">
+    <a data-tab="home" class="active" onclick="switchTab('home')">
+      <span>🏠</span>
+      <span>主页</span>
+    </a>
+    <a data-tab="pickup" onclick="switchTab('pickup')">
+      <span>📦</span>
+      <span>取货</span>
+    </a>
+    <a data-tab="delivery" onclick="switchTab('delivery')">
+      <span>🚚</span>
+      <span>派货</span>
+    </a>
+    <a data-tab="my" onclick="switchTab('my')">
+      <span>👤</span>
+      <span>我的</span>
+    </a>
+  </div>
+
+  <!-- 底部Tab导航: 货主端模式 -->
+  <div class="bottom" id="customerBottomNav" style="display:none">
+    <a data-tab="cust-booking" class="active" onclick="switchCustomerTab('cust-booking')">
+      <span>📝</span>
+      <span>预约寄件</span>
+    </a>
+    <a data-tab="cust-tracking" onclick="switchCustomerTab('cust-tracking')">
+      <span>📍</span>
+      <span>运单追踪</span>
+    </a>
+  </div>
+
+  <!-- 原生系统操作栏 (iOS Home横条 / Android 虚拟按键) -->
+  <div class="bottom-system-bar" id="bottomSystemBar">
+    <div class="ios-indicator" id="iosIndicator"></div>
+    <div class="android-nav-trio" id="androidNavTrio" style="display:none">
+      <span onclick="alert('Android 返回')">◀</span>
+      <span onclick="alert('Android 桌面')">●</span>
+      <span onclick="alert('Android 任务列表')">■</span>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- 弹窗: 真机体验与安装为手机App指南 -->
+<div class="overlay" id="installModal" style="background:rgba(15,23,42,0.7);backdrop-filter:blur(4px);justify-content:center;align-items:center;padding:20px;display:none;z-index:99999">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:360px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.3)">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+      <b style="font-size:15px">📱 手机真机运行与独立App安装</b>
+      <span style="cursor:pointer;font-weight:700;font-size:16px;color:var(--text-muted)" onclick="closeInstallModal()">✕</span>
+    </div>
+    
+    <div style="text-align:center;margin:16px 0">
+      <!-- 动态模拟手机二维码 -->
+      <div style="width:140px;height:140px;margin:0 auto;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px">
+        <div style="font-size:42px">📲</div>
+        <div style="font-size:10px;font-weight:700;color:var(--primary);margin-top:4px">局域网手机直连</div>
+        <div style="font-size:9px;color:var(--text-muted)" id="qrLanUrl">http://127.0.0.1:8001/mobile</div>
+      </div>
+      <div class="small" style="color:var(--text-muted);margin-top:8px">用手机同一WiFi扫码或在Safari/Chrome中输入</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px" class="small">
+      <div class="card" style="padding:10px;background:#f8fafc">
+        <b style="color:#0f172a">🍎 Apple iOS (iPhone) 原生体验：</b><br>
+        在 Safari 中打开 ➔ 点击底部 <b>[分享]</b> 按钮 ➔ 选择 <b>[添加至主屏幕]</b>，即可作为全屏独立应用运行，无需通过App Store审核！
+      </div>
+      <div class="card" style="padding:10px;background:#f8fafc">
+        <b style="color:#059669">🤖 Google Android (安卓) 安装：</b><br>
+        在 Chrome 浏览器中打开 ➔ 点击右上角 <b>[设置]</b> ➔ 选择 <b>[安装应用程序]</b>，自动生成桌面图标，支持离线缓存与全屏原生沉浸体验。
+      </div>
+      <div class="card" style="padding:10px;background:#f8fafc">
+        <b style="color:#2563eb">⚡ 混合打包 (Capacitor / Flutter)：</b><br>
+        支持通过 <code style="background:#e2e8f0;padding:1px 4px;border-radius:3px">npx cap sync android / ios</code> 一键导出为原生 APK 与 Xcode 项目。
+      </div>
+    </div>
+
+    <button class="btn primary" style="width:100%;margin-top:14px;padding:10px" onclick="closeInstallModal()">知道了，返回体验</button>
+  </div>
+</div>
+
+<script>
+// 取货车次数据 (整合截图3与计提单价)
+const trips = [{
+  id: 'Trip-0830-01',
+  total: {stops:3, tickets:8, weight:'4.5吨'},
+  progress: {done:0, total:3},
+  stops: [
+    {
+      seq: 1, cust: '张三物流', addr: '经三路15号 鑫苑广场', tickets: 3, weight: '2.4吨', category: '纸箱', rate: 32.0, dist: '1.2km',
+      status: '进行中', curStep: 0,
+      steps: ['出车前往', '到场签到', '扫码销账'],
+      waybills: [
+        {no: 'SXJD015', weight: 0.8, status: '待扫'},
+        {no: 'SXJD016', weight: 0.8, status: '待扫'},
+        {no: 'SXJD018', weight: 0.8, status: '待扫'}
+      ]
+    },
+    {
+      seq: 2, cust: '某某木架', addr: '十八里河木材园B区', tickets: 2, weight: '1.6吨', category: '木架', rate: 22.0, dist: '2.8km',
+      status: '待执行', curStep: 0,
+      steps: ['出车前往', '到场签到', '扫码销账'],
+      waybills: [
+        {no: 'SXJD021', weight: 0.9, status: '待扫'},
+        {no: 'SXJD022', weight: 0.7, status: '待扫'}
+      ]
+    },
+    {
+      seq: 3, cust: '裕达国贸', addr: '中原路裕达写字楼', tickets: 3, weight: '1.1吨', category: '纸箱', rate: 32.0, dist: '4.5km',
+      status: '待执行', curStep: 0,
+      steps: ['出车前往', '到场签到', '扫码销账'],
+      waybills: [
+        {no: 'SXJD006', weight: 0.4, status: '待扫'},
+        {no: 'SXJD007', weight: 0.4, status: '待扫'},
+        {no: 'SXJD008', weight: 0.3, status: '待扫'}
+      ]
+    }
+  ]
+}];
+
+let currentTrip = trips[0];
+let currentStop = null;
+
+function renderPickup(){
+  document.getElementById('pickupContent').innerHTML = trips.map(t=>`
+    <div class="card" style="border-top:3px solid var(--primary)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>${t.id} · 多地址取货</b>
+        <span class="badge info">${t.progress.done}/${t.progress.total} 已完成</span>
+      </div>
+      <div class="small" style="margin:4px 0">${t.total.stops} 个地址 · ${t.total.tickets} 票 · 总重 ${t.total.weight}</div>
+      <div class="progress"><div class="progress-bar" style="width:${(t.progress.done/t.progress.total)*100}%"></div></div>
+      <div style="margin:8px 0">
+        ${t.stops.map(s=>`
+          <div class="small" style="padding:4px 0;display:flex;justify-content:space-between;border-bottom:1px dashed #f1f5f9">
+            <span><b>#${s.seq}</b> ${s.cust} (${s.tickets}票 · ${s.weight})</span>
+            <span class="badge ${s.status==='已完成'?'ok':s.status==='进行中'?'warn':'gray'}">${s.status}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn primary" style="flex:1" onclick="openTrip('${t.id}')">查看车次路线</button>
+        <button class="btn outline" style="flex:1" onclick="openTrip('${t.id}')">高德算路导航</button>
+      </div>
+    </div>
+  `).join('');
+}
+renderPickup();
+
+function switchTab(tab){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  document.querySelectorAll('.bottom a').forEach(a=>a.classList.remove('active'));
+  const targetBtn = document.querySelector(`.bottom a[data-tab=${tab}]`);
+  if(targetBtn) targetBtn.classList.add('active');
+}
+
+function openTrip(id){
+  document.getElementById('tripTitle').textContent = `车次: ${currentTrip.id}`;
+  document.getElementById('tripDetail').innerHTML = `
+    <div class="mapbox">🗺️ [高德货车规划路线] 1.张三物流 ➜ 2.某某木架 ➜ 3.裕达国贸 (全程8.5km 避开限行)</div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <b>车次完成度: ${currentTrip.progress.done}/${currentTrip.progress.total}</b>
+      <span class="small">额定 5.0吨 · 已装载 ${(currentTrip.stops.filter(s=>s.status==='已完成').length * 1.6).toFixed(1)} 吨</span>
+    </div>
+    ${currentTrip.stops.map(s=>`
+      <div class="stop-card ${s.status==='进行中'?'active':''} ${s.status==='已完成'?'done':''}" onclick="openStop(${s.seq})">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b style="font-size:13px">#${s.seq} ${s.cust} (${s.tickets}票 · ${s.weight})</b>
+          <span class="badge ${s.status==='已完成'?'ok':s.status==='进行中'?'warn':'gray'}">${s.status}</span>
+        </div>
+        <div class="small" style="margin:2px 0">${s.addr} · 距上站 ${s.dist}</div>
+        <div class="small" style="color:var(--success);font-weight:600">包装: ${s.category} · 计提提成: <b>${s.rate} 元/吨</b></div>
+        <div class="small" style="color:#64748b">运单: ${s.waybills.map(w=>w.no+' ('+w.status+')').join(', ')}</div>
+      </div>
+    `).join('')}
+  `;
+  document.getElementById('tripOverlay').classList.add('show');
+}
+function closeTrip(){ document.getElementById('tripOverlay').classList.remove('show'); }
+
+// 打开特定提货地址
+function openStop(seq){
+  currentStop = currentTrip.stops.find(s=>s.seq===seq);
+  document.getElementById('stopTitle').textContent = `#${currentStop.seq} ${currentStop.cust}`;
+  renderStopDetail();
+  document.getElementById('stopOverlay').classList.add('show');
+}
+function closeStop(){ document.getElementById('stopOverlay').classList.remove('show'); }
+
+function renderStopDetail(){
+  const s = currentStop;
+  const isDone = s.status === '已完成';
+  document.getElementById('stopStatus').textContent = s.steps[s.curStep] || '已完结';
+
+  let billsHtml = s.waybills.map(w=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #f1f5f9;padding:6px 0">
+      <div>
+        <b style="font-size:12.5px">${w.no}</b>
+        <span class="small" style="margin-left:4px">(${w.weight} 吨)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="badge ${w.status==='已销账'?'ok':'warn'}">${w.status}</span>
+        ${(!isDone && s.curStep===2 && w.status!=='已销账') ? `<button class="btn primary" style="width:auto;padding:3px 8px;font-size:11px;margin:0" onclick="scanSingleBill('${w.no}')">模拟扫码</button>`:''}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('stopDetail').innerHTML = `
+    <div class="card">
+      <div style="font-size:13.5px;font-weight:700">${s.cust}</div>
+      <div class="small" style="margin:2px 0">${s.addr}</div>
+      <div class="small" style="color:var(--success);font-weight:600">总票重: ${s.tickets} 票 / ${s.weight} · 计提单价: <b>${s.rate} 元/吨</b></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b>运单条码销账 (${s.waybills.filter(w=>w.status==='已销账').length}/${s.waybills.length})</b>
+        ${(!isDone && s.curStep===2) ? `<button class="btn outline" style="width:auto;margin:0;padding:3px 8px;font-size:11px" onclick="scanAllBills()">一键全部扫齐</button>`:''}
+      </div>
+      <div>${billsHtml}</div>
+    </div>
+
+    <div class="card">
+      <b>执行作业流程 (${s.curStep+1}/3)</b>
+      <div style="margin-top:6px;line-height:1.7" class="small">
+        <div>${s.curStep>0?'✅':'1.'} 1. 出车前往提货地 ${s.curStep>0?'<span class="badge ok">已完成</span>':s.curStep===0?'<span class="badge warn">当前进行</span>':''}</div>
+        <div>${s.curStep>1?'✅':'2.'} 2. 现场高德定位签到 ${s.curStep>1?'<span class="badge ok">已完成</span>':s.curStep===1?'<span class="badge warn">当前进行</span>':''}</div>
+        <div>${s.curStep>=2 && isDone?'✅':'3.'} 3. 运单扫码销账 (支持全齐销 / 不齐退回) ${s.curStep===2?'<span class="badge warn">进行中</span>':''}</div>
+      </div>
+    </div>
+
+    ${(!isDone && s.curStep===2) ? `
+      <div class="card" style="background:#fffbeb;border-color:#fde68a">
+        <b style="color:var(--warning);font-size:12px">💡 现场扫码作业提示：</b><br>
+        <span class="small" style="color:#92400e;display:block;margin-top:2px">
+          · 扫码齐全：系统自动销账入账。<br>
+          · <b>若货物不齐（如3票提2票）</b>：点击下方红色按钮，填写未提原因并改约时间，已提2票入账计提，未提单自动退回调度池！
+        </span>
+      </div>
+    `:''}
+  `;
+  updateStopActionBtn();
+}
+
+function updateStopActionBtn(){
+  const btn = document.getElementById('stopActionBtn');
+  const s = currentStop;
+  if(s.status === '已完成'){
+    btn.textContent = '该地址提货作业已完成';
+    btn.className = 'btn outline';
+    btn.disabled = true;
+    return;
+  }
+  btn.disabled = false;
+  if(s.curStep === 0){
+    btn.textContent = '确认出车前往该地址';
+    btn.className = 'btn primary';
+    btn.onclick = () => { s.curStep = 1; renderStopDetail(); };
+  } else if(s.curStep === 1){
+    btn.textContent = '到达现场 · 高德定位打卡签到';
+    btn.className = 'btn primary';
+    btn.onclick = () => { s.curStep = 2; renderStopDetail(); };
+  } else if(s.curStep === 2){
+    const scanned = s.waybills.filter(w=>w.status==='已销账').length;
+    if(scanned === s.waybills.length){
+      btn.textContent = '运单已全部扫齐 ➜ 自动完结销账';
+      btn.className = 'btn success';
+      btn.onclick = completeAllScan;
+    } else {
+      btn.textContent = `扫码不齐手动完结 (已扫 ${scanned}/${s.waybills.length})`;
+      btn.className = 'btn danger';
+      btn.onclick = openPartialModal;
+    }
+  }
+}
+
+// 逐票扫码
+function scanSingleBill(billNo){
+  const w = currentStop.waybills.find(x=>x.no===billNo);
+  if(w){
+    w.status = '已销账';
+    renderStopDetail();
+    const unpicked = currentStop.waybills.filter(x=>x.status!=='已销账');
+    if(unpicked.length === 0){
+      alert(`运单 [${billNo}] 扫码核销成功！\n全部运单已齐全，即将自动完结销账！`);
+      setTimeout(completeAllScan, 400);
+    } else {
+      alert(`运单 [${billNo}] 扫码成功已销账！`);
+    }
+  }
+}
+
+function scanAllBills(){
+  currentStop.waybills.forEach(w=>w.status='已销账');
+  renderStopDetail();
+  alert('全部运单已成功扫码，系统自动销账入账！');
+  setTimeout(completeAllScan, 300);
+}
+
+function completeAllScan(){
+  currentStop.status = '已完成';
+  currentTrip.progress.done++;
+  const earned = (parseFloat(currentStop.weight) * currentStop.rate).toFixed(2);
+  alert(`【提货完成】[${currentStop.cust}] 全部货物已扫齐销账！\n计提收入已入账: +¥ ${earned} 元 (${currentStop.rate}元/吨)`);
+  refreshHomeState(earned);
+  closeStop();
+  openTrip('Trip-0830-01');
+  renderPickup();
+}
+
+function openPartialModal(){
+  const unpicked = currentStop.waybills.filter(w=>w.status!=='已销账');
+  if(unpicked.length === 0){ completeAllScan(); return; }
+  document.getElementById('unpickedBillText').textContent = unpicked.map(u=>u.no+' ('+u.weight+'吨)').join(', ');
+  document.getElementById('partialModal').style.display = 'flex';
+}
+function closePartialModal(){
+  document.getElementById('partialModal').style.display = 'none';
+}
+
+function confirmPartialFinish(){
+  const reason = document.getElementById('unpickedReason').value;
+  const reschedDate = document.getElementById('unpickedDate').value;
+  const unpicked = currentStop.waybills.filter(w=>w.status!=='已销账');
+  const picked = currentStop.waybills.filter(w=>w.status==='已销账');
+
+  const pickedWeight = picked.reduce((sum, w)=>sum+w.weight, 0);
+  const earned = (pickedWeight * currentStop.rate).toFixed(2);
+
+  closePartialModal();
+  currentStop.status = '已完成';
+  currentTrip.progress.done++;
+
+  document.getElementById('homeRescheduleAlert').style.display = 'block';
+  document.getElementById('homeAlertText').textContent = 
+    `[${currentStop.cust}] 未提单号 [${unpicked.map(u=>u.no).join(', ')}]，原因: ${reason}。已改约提货时间: ${reschedDate}，任务已自动回归后台调度池！`;
+
+  alert(`【已部分完结】\n1. 已提 ${picked.length} 票 (${pickedWeight.toFixed(1)}吨) 成功销账，计提入账 +¥ ${earned} 元；\n2. 未提单号 [${unpicked.map(u=>u.no).join(',')}] 已退回调度池，改约时间: ${reschedDate}。`);
+  
+  refreshHomeState(earned);
+  closeStop();
+  openTrip('Trip-0830-01');
+  renderPickup();
+}
+
+function refreshHomeState(addedIncome){
+  document.getElementById('homeProgressText').textContent = `${currentTrip.progress.done}/${currentTrip.progress.total}`;
+  document.getElementById('homeProgressBar').style.width = `${(currentTrip.progress.done/currentTrip.progress.total)*100}%`;
+}
+
+function autoNavNext(){
+  alert('高德地图货车导航已开启，规划行驶路线前往下一站！');
+}
+
+// -------------------------------------------------------------
+// 派货全流程闭环 (截图4：大张超市 1票10件200公斤)
+// 装车扫描 -> 出车 -> 签到 -> 正常签收/异常完结 -> 任务消失
+// -------------------------------------------------------------
+let deliveryState = {
+  bill: 'SXJD888',
+  store: '大张超市 (师范店)',
+  addr: '洛阳师范学院东门商贸街101号',
+  pkg: '1票 10件 200公斤 (0.2吨)',
+  step: 0,
+};
+
+function openDeliveryDetail(){
+  renderDeliveryStep();
+  document.getElementById('deliveryOverlay').classList.add('show');
+}
+function closeDelivery(){ document.getElementById('deliveryOverlay').classList.remove('show'); }
+
+function renderDeliveryStep(){
+  const s = deliveryState;
+  const badges = ['1.装车扫描', '2.出车行程确认', '3.现场签到', '4.签收留痕'];
+  document.getElementById('delivStepBadge').textContent = badges[s.step] || '已完结';
+
+  let stepBody = '';
+  let actionHtml = '';
+
+  if(s.step === 0){
+    stepBody = `
+      <div class="card">
+        <b style="font-size:13.5px">${s.store}</b><br>
+        <div class="small" style="margin:2px 0">${s.addr}</div>
+        <div class="small" style="color:var(--primary);font-weight:600">${s.pkg} · 运单: ${s.bill}</div>
+      </div>
+      <div class="card" style="text-align:center;padding:24px 14px">
+        <div style="font-size:28px;margin-bottom:8px">📦</div>
+        <div style="font-size:14px;font-weight:700">步骤 1: 扫描运单条码确认装车</div>
+        <span class="small" style="display:block;margin-top:4px">装车出库前核验条码，防止漏装错装</span>
+      </div>
+    `;
+    actionHtml = `<button class="btn primary" onclick="delivNextStep(1)">模拟扫描条码 ➜ 装车核验通过</button>`;
+  } else if(s.step === 1){
+    stepBody = `
+      <div class="mapbox">🗺️ [高德导航] 正在规划前往大张超市最佳货车路线 (距4.2km)</div>
+      <div class="card">
+        <b>步骤 2: 出车 (行程出发确认)</b><br>
+        <span class="small" style="display:block;margin-top:4px">装车核对完毕。点击确认出发后，系统将自动向收货人推送在途预计送达通知。</span>
+      </div>
+    `;
+    actionHtml = `<button class="btn primary" onclick="delivNextStep(2)">确认出发出车 · 开启高德导航</button>`;
+  } else if(s.step === 2){
+    stepBody = `
+      <div class="mapbox">📍 [高德定位] 当前 GPS 定位: 师范学院东门 (精准命中电子围栏)</div>
+      <div class="card">
+        <b>步骤 3: 签到 (收货地址定位打卡)</b><br>
+        <span class="small" style="display:block;margin-top:4px">车辆已抵达收货现场，高德地理围栏自动识别签到。</span>
+      </div>
+    `;
+    actionHtml = `<button class="btn primary" onclick="delivNextStep(3)">现场签到成功 ➜ 进入客户签收</button>`;
+  } else if(s.step === 3){
+    stepBody = `
+      <div class="card">
+        <b>步骤 4: 签收 (拍照留痕核验)</b><br>
+        <div class="small" style="margin:6px 0">请现场拍照留痕并选择对应签收类型：</div>
+        <div style="border:1px dashed #cbd5e1;padding:16px;text-align:center;background:#f8fafc;border-radius:8px">
+          📷 [已模拟拍照留痕: 门头货物签收单照片.jpg]
+        </div>
+      </div>
+      <div class="card" style="background:#fffbeb;border-color:#fde68a">
+        <b style="color:var(--warning);font-size:12px">💡 签收模式说明：</b><br>
+        <span class="small" style="color:#92400e;display:block;margin-top:2px">
+          · <b>正常签收</b>：超市负责人清点无误签字，即刻完结。<br>
+          · <b>异常完结</b>：外包装破损 / 客户拒收，拍照并写明原因完结。
+        </span>
+      </div>
+    `;
+    actionHtml = `
+      <div style="display:flex;gap:8px">
+        <button class="btn success" style="flex:1" onclick="confirmDeliverySign('正常签收')">正常签收完结</button>
+        <button class="btn danger" style="flex:1" onclick="promptDeliveryException()">异常完结(写原因)</button>
+      </div>
+    `;
+  }
+
+  document.getElementById('deliveryDetail').innerHTML = stepBody;
+  document.getElementById('deliveryActionContainer').innerHTML = actionHtml;
+}
+
+function delivNextStep(step){
+  deliveryState.step = step;
+  renderDeliveryStep();
+}
+
+function confirmDeliverySign(type, reason){
+  alert(`【派货完成】[${deliveryState.store}]\n签收类型: ${type} ${reason?'\n异常原因: '+reason:''}\n任务已完结，自动从待办列表消失！`);
+  closeDelivery();
+  document.getElementById('delivTripCard').style.display = 'none';
+  document.getElementById('delivEmptyText').classList.remove('hidden');
+  document.getElementById('deliveryBadge').textContent = '0车次 0收货点';
+}
+
+function promptDeliveryException(){
+  const reason = prompt('请输入派货异常完结原因 (如: 超市拒收/外箱破损):', '外箱破损，超市负责人拒收');
+  if(reason){
+    confirmDeliverySign('异常完结', reason);
+  }
+}
+
+// ===============================================
+// 📱 移动多端支持 (Android / iOS) 与双用户角色逻辑
+// ===============================================
+let currentMobilePlatform = 'ios';
+let currentUserRole = 'driver';
+
+function switchMobilePlatform(plat){
+  currentMobilePlatform = plat;
+  const btnIos = document.getElementById('btnIos');
+  const btnAndroid = document.getElementById('btnAndroid');
+  const phone = document.getElementById('phoneContainer');
+  const notch = document.getElementById('phoneNotch');
+  const statusIcons = document.getElementById('statusBarIcons');
+  const iosBar = document.getElementById('iosIndicator');
+  const androidBar = document.getElementById('androidNavTrio');
+  const envLabel = document.getElementById('envLabel');
+
+  if(plat === 'ios'){
+    btnIos.classList.add('active');
+    btnAndroid.classList.remove('active');
+    phone.className = 'phone ios';
+    notch.className = 'notch ios';
+    notch.innerHTML = '';
+    statusIcons.textContent = '5G 📶 100% 🔋';
+    iosBar.style.display = 'block';
+    androidBar.style.display = 'none';
+    envLabel.textContent = 'Apple iOS 18 · iPhone 16 Pro 旗舰移动应用';
+  } else {
+    btnAndroid.classList.add('active');
+    btnIos.classList.remove('active');
+    phone.className = 'phone android';
+    notch.className = 'notch android';
+    notch.innerHTML = '';
+    statusIcons.textContent = '5G · 100% ▰ 🔔';
+    iosBar.style.display = 'none';
+    androidBar.style.display = 'flex';
+    envLabel.textContent = 'Google Android 15 · Material You 原生移动应用';
+  }
+}
+
+// 灵动岛微交互
+let islandExpanded = false;
+function toggleDynamicIsland(){
+  if(currentMobilePlatform !== 'ios') return;
+  const notch = document.getElementById('phoneNotch');
+  islandExpanded = !islandExpanded;
+  if(islandExpanded){
+    notch.classList.add('expanded');
+    notch.innerHTML = '<span style="color:#fff;font-size:10px;font-weight:600;display:flex;align-items:center;gap:6px">🚚 SXJD018 导航中 · 2.4km · 8分钟</span>';
+  } else {
+    notch.classList.remove('expanded');
+    notch.innerHTML = '';
+  }
+}
+
+// 用户身份切换: 司机端 vs 货主端
+function switchUserRole(role){
+  currentUserRole = role;
+  const btnD = document.getElementById('btnRoleDriver');
+  const btnC = document.getElementById('btnRoleCustomer');
+  const navD = document.getElementById('driverBottomNav');
+  const navC = document.getElementById('customerBottomNav');
+
+  if(role === 'driver'){
+    btnD.classList.add('active');
+    btnC.classList.remove('active');
+    navD.style.display = 'flex';
+    navC.style.display = 'none';
+    // 隐藏货主界面
+    document.getElementById('view-cust-booking').style.display = 'none';
+    document.getElementById('view-cust-tracking').style.display = 'none';
+    switchTab('home');
+  } else {
+    btnC.classList.add('active');
+    btnD.classList.remove('active');
+    navC.style.display = 'flex';
+    navD.style.display = 'none';
+    // 隐藏司机界面
+    document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+    switchCustomerTab('cust-booking');
+  }
+}
+
+// 货主端 Tab 切换
+function switchCustomerTab(tabKey){
+  document.querySelectorAll('#customerBottomNav a').forEach(a=>a.classList.remove('active'));
+  const targetLink = document.querySelector(`#customerBottomNav a[data-tab=${tabKey}]`);
+  if(targetLink) targetLink.classList.add('active');
+
+  document.getElementById('view-cust-booking').style.display = (tabKey === 'cust-booking') ? 'flex' : 'none';
+  document.getElementById('view-cust-tracking').style.display = (tabKey === 'cust-tracking') ? 'flex' : 'none';
+}
+
+// 货主提交预约
+function submitCustomerBooking(){
+  const sName = document.getElementById('custShipperName').value.trim();
+  const addr = document.getElementById('custPickupAddress').value.trim();
+  const goods = document.getElementById('custGoodsName').value.trim();
+  const cat = document.getElementById('custPackCategory').value;
+  const wt = document.getElementById('custWeightKg').value;
+  const apTime = document.getElementById('custAppointTime').value;
+
+  if(!sName || !addr){ alert('请填写发货客户名称与提货详细地址！'); return; }
+
+  alert(`🎉 预约提货下达成功！\n· 运单号: SXJD028\n· 客户: ${sName}\n· 品类: ${cat} (${wt} kg)\n· 预约时间: ${apTime}\n\n该单已直接流转入后台调度池，系统正调度离您最近的金牌运力张强师傅 (豫A·88F21)！`);
+  switchCustomerTab('cust-tracking');
+}
+
+// 打开与关闭安装指南弹窗
+function openInstallModal(){
+  const host = window.location.host || '127.0.0.1:8001';
+  document.getElementById('qrLanUrl').textContent = `http://${host}/mobile`;
+  document.getElementById('installModal').style.display = 'flex';
+}
+function closeInstallModal(){
+  document.getElementById('installModal').style.display = 'none';
+}
+
+// Live clock
+function updateClock(){
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const timeStr = hh+':'+mm;
+  // Update phone status bar
+  const topbars = document.querySelectorAll('.topbar span');
+  if(topbars[0]) topbars[0].textContent = timeStr;
+  // Update ambient display
+  const envTime = document.getElementById('envTime');
+  if(envTime) envTime.textContent = timeStr;
+  const days = ['日','一','二','三','四','五','六'];
+  const envDate = document.getElementById('envDate');
+  if(envDate) envDate.textContent = `周${days[now.getDay()]} · ${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+}
+updateClock();
+setInterval(updateClock, 30000);
+</script>
+</body>
+</html>

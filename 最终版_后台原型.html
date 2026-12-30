@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DispatchOne 调度管理系统 - V2.4</title>
+<style>
+:root{
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --primary-light:#eff6ff;
+  --primary-border:#dbeafe;
+  --success:#059669;
+  --success-light:#ecfdf5;
+  --success-border:#a7f3d0;
+  --warning:#d97706;
+  --warning-light:#fffbeb;
+  --warning-border:#fde68a;
+  --danger:#dc2626;
+  --danger-light:#fef2f2;
+  --danger-border:#fecaca;
+  --bg-main:#f1f5f9;
+  --bg-card:#ffffff;
+  --sidebar-bg:#0f172a;
+  --sidebar-hover:#1e293b;
+  --text-main:#0f172a;
+  --text-muted:#64748b;
+  --text-sub:#334155;
+  --border-color:#e2e8f0;
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:14px;
+  --shadow-sm:0 1px 2px 0 rgba(0,0,0,0.05);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+  background:#1a1f2e;
+  color:var(--text-main);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+/* Desktop OS window chrome */
+.os-desktop{
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f1923 0%,#1a2332 50%,#131b27 100%);
+  padding:28px 20px 20px;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+.os-desktop::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 70% 30%,rgba(37,99,235,0.06) 0%,transparent 55%);
+  pointer-events:none;
+  z-index:0;
+}
+.os-taskbar{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:28px;
+  background:#0d1117;
+  display:flex;
+  align-items:center;
+  padding:0 12px;
+  gap:8px;
+  z-index:9999;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.os-taskbar-dots{
+  display:flex;
+  gap:5px;
+  align-items:center;
+}
+.os-dot{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  cursor:pointer;
+  transition:opacity .15s;
+}
+.os-dot:hover{opacity:0.75}
+.os-dot.close{background:#ff5f57}
+.os-dot.min{background:#ffbd2e}
+.os-dot.max{background:#28c840}
+.os-taskbar-title{
+  flex:1;
+  text-align:center;
+  font-size:11px;
+  color:rgba(255,255,255,0.45);
+  font-weight:500;
+  letter-spacing:0.3px;
+  pointer-events:none;
+}
+.os-taskbar-right{
+  font-size:10.5px;
+  color:rgba(255,255,255,0.3);
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+.os-window{
+  position:relative;
+  z-index:1;
+  background:var(--bg-main);
+  border-radius:8px 8px 0 0;
+  overflow:hidden;
+  flex:1;
+  box-shadow:0 24px 64px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.06);
+  min-height:calc(100vh - 48px);
+}
+/* 顶部导航 */
+.top{
+  height:58px;
+  background:#fff;
+  border-bottom:1px solid var(--border-color);
+  padding:0 22px;
+  display:flex;
+  gap:16px;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:var(--shadow-sm);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:800;
+  font-size:16px;
+  color:#0f172a;
+  letter-spacing:-0.3px;
+}
+.brand-badge{
+  background:var(--primary-light);
+  color:var(--primary);
+  border:1px solid var(--primary-border);
+  padding:2px 7px;
+  border-radius:12px;
+  font-size:11px;
+  font-weight:700;
+}
+.top-pill{
+  background:#f8fafc;
+  border:1px solid var(--border-color);
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+  color:var(--text-muted);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.top-pill .dot{
+  width:7px;
+  height:7px;
+  background:var(--success);
+  border-radius:50%;
+  box-shadow:0 0 0 2px rgba(5,150,105,0.2);
+}
+.layout{display:flex;min-height:calc(100vh - 58px)}
+
+/* 侧边导航 */
+.side{
+  width:210px;
+  background:var(--sidebar-bg);
+  color:#cbd5e1;
+  padding:14px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  flex-shrink:0;
+}
+.side .menu-group{
+  font-size:11px;
+  color:#64748b;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  padding:10px 10px 4px;
+}
+.side a{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:9px 12px;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  color:#94a3b8;
+  text-decoration:none;
+  font-size:12.5px;
+  font-weight:500;
+  transition:all .15s ease;
+}
+.side a:hover{
+  background:var(--sidebar-hover);
+  color:#fff;
+}
+.side a.active{
+  background:var(--primary);
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 4px 12px rgba(37,99,235,0.35);
+}
+.side .tag{
+  font-size:10px;
+  padding:1px 6px;
+  border-radius:10px;
+  font-weight:600;
+  background:#1e293b;
+  color:#94a3b8;
+}
+.side a.active .tag{
+  background:rgba(255,255,255,0.25);
+  color:#fff;
+}
+.side-footer{
+  margin-top:auto;
+  background:#1e293b;
+  border-radius:var(--radius-sm);
+  padding:10px;
+  font-size:11px;
+  line-height:1.5;
+  color:#94a3b8;
+}
+
+/* 主内容区 */
+.main{
+  flex:1;
+  padding:18px 24px;
+  overflow:auto;
+  max-width:1440px;
+}
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-md);
+  padding:16px 18px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow-sm);
+}
+.card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.card-header h2{
+  font-size:14px;
+  font-weight:700;
+  color:var(--text-main);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.card-header h2::before{
+  content:"";
+  display:inline-block;
+  width:4px;
+  height:14px;
+  background:var(--primary);
+  border-radius:2px;
+}
+
+/* 按钮规范 */
+.btn{
+  border:1px solid var(--border-color);
+  padding:7px 14px;
+  background:#fff;
+  color:var(--text-sub);
+  cursor:pointer;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:500;
+  border-radius:var(--radius-sm);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:all .15s ease;
+  outline:none;
+}
+.btn:hover{
+  background:#f8fafc;
+  border-color:#cbd5e1;
+  color:var(--text-main);
+}
+.btn.primary{
+  background:var(--primary);
+  color:#fff;
+  border-color:var(--primary);
+  box-shadow:0 2px 4px rgba(37,99,235,0.2);
+}
+.btn.primary:hover{
+  background:var(--primary-hover);
+  border-color:var(--primary-hover);
+}
+.btn.success{
+  background:var(--success);
+  color:#fff;
+  border-color:var(--success);
+}
+.btn.danger{
+  background:#fff;
+  color:var(--danger);
+  border-color:var(--danger-border);
+}
+.btn.danger:hover{
+  background:var(--danger);
+  color:#fff;
+  border-color:var(--danger);
+}
+.btn.ghost{
+  background:transparent;
+  border-color:transparent;
+}
+.btn.ghost:hover{
+  background:#f1f5f9;
+}
+
+/* 表格规范 */
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  text-align:left;
+}
+th{
+  background:#f8fafc;
+  color:var(--text-muted);
+  font-weight:600;
+  padding:10px 12px;
+  border-bottom:1px solid var(--border-color);
+  white-space:nowrap;
+  font-size:11.5px;
+}
+td{
+  padding:11px 12px;
+  border-bottom:1px solid #f1f5f9;
+  color:var(--text-sub);
+}
+tr:hover td{
+  background:#f8fafc;
+}
+
+/* KPI 卡片 */
+.kpi{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin-bottom:16px;
+}
+.kpi .card{
+  margin:0;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.kpi .kpi-label{
+  font-size:11.5px;
+  color:var(--text-muted);
+  font-weight:500;
+}
+.kpi .kpi-value{
+  font-size:22px;
+  font-weight:700;
+  color:var(--text-main);
+  letter-spacing:-0.5px;
+}
+.kpi .kpi-sub{
+  font-size:11px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+/* 提示与徽章 */
+.note{
+  background:#f8fafc;
+  border:1px solid var(--border-color);
+  border-left:4px solid var(--primary);
+  border-radius:var(--radius-sm);
+  padding:10px 14px;
+  font-size:12px;
+  color:var(--text-sub);
+  margin:10px 0;
+  line-height:1.6;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:4px;
+  font-size:11px;
+  font-weight:600;
+  line-height:1.4;
+}
+.badge.ok{background:var(--success-light);color:var(--success);border:1px solid var(--success-border)}
+.badge.warn{background:var(--warning-light);color:var(--warning);border:1px solid var(--warning-border)}
+.badge.err{background:var(--danger-light);color:var(--danger);border:1px solid var(--danger-border)}
+.badge.info{background:var(--primary-light);color:var(--primary);border:1px solid var(--primary-border)}
+.badge.gray{background:#f1f5f9;color:var(--text-muted);border:1px solid var(--border-color)}
+
+/* 输入框 */
+.input, select{
+  border:1px solid var(--border-color);
+  padding:7px 11px;
+  width:100%;
+  font-family:inherit;
+  font-size:12px;
+  border-radius:var(--radius-sm);
+  background:#fff;
+  color:var(--text-main);
+  outline:none;
+  transition:border-color .15s ease;
+}
+.input:focus, select:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 2px rgba(37,99,235,0.15);
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* 模态弹窗 */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,0.55);
+  backdrop-filter:blur(3px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  padding:20px;
+}
+.modal.show{display:flex}
+.modal-box{
+  background:#fff;
+  border-radius:var(--radius-lg);
+  width:740px;
+  max-width:96vw;
+  max-height:90vh;
+  overflow:auto;
+  box-shadow:var(--shadow-lg);
+  border:1px solid var(--border-color);
+}
+.modal-head{
+  padding:14px 20px;
+  border-bottom:1px solid var(--border-color);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#fafafa;
+}
+.modal-head h2{
+  font-size:14px;
+  font-weight:700;
+  color:var(--text-main);
+}
+.modal-body{
+  padding:18px 20px;
+}
+
+/* 司机推荐卡片 */
+.driver-card{
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:all .15s ease;
+  background:#fff;
+}
+.driver-card:hover{
+  border-color:var(--primary);
+  background:#f8fafc;
+}
+.driver-card.sel{
+  border-color:var(--primary);
+  background:var(--primary-light);
+}
+.driver-avatar{
+  width:34px;
+  height:34px;
+  background:#e2e8f0;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  color:#334155;
+  font-size:12px;
+}
+.driver-card.sel .driver-avatar{
+  background:var(--primary);
+  color:#fff;
+}
+
+/* 开关组件 */
+.switch{
+  width:36px;
+  height:20px;
+  background:#cbd5e1;
+  border-radius:10px;
+  display:inline-block;
+  position:relative;
+  cursor:pointer;
+  vertical-align:middle;
+  transition:background .2s ease;
+}
+.switch i{
+  width:16px;
+  height:16px;
+  background:#fff;
+  border-radius:50%;
+  position:absolute;
+  top:2px;
+  left:2px;
+  display:block;
+  transition:transform .2s ease;
+  box-shadow:0 1px 2px rgba(0,0,0,0.2);
+}
+.switch.on{
+  background:var(--primary);
+}
+.switch.on i{
+  transform:translateX(16px);
+}
+.small{font-size:11.5px;color:var(--text-muted)}
+.hidden{display:none}
+.mapbox{
+  height:220px;
+  background:#f8fafc;
+  border:1px dashed #cbd5e1;
+  border-radius:var(--radius-md);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  color:var(--text-muted);
+}
+
+/* RBAC 角色切换与权限系统 */
+.role-badge-box{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:#f1f5f9;
+  border:1px solid #cbd5e1;
+  border-radius:20px;
+  padding:3px 12px 3px 6px;
+}
+.role-badge-icon{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,0.1);
+}
+.role-select{
+  border:none;
+  background:transparent;
+  font-size:12px;
+  font-weight:700;
+  color:#0f172a;
+  cursor:pointer;
+  outline:none;
+  padding:2px 4px;
+}
+.role-tag-super{background:#fdf4ff;color:#a855f7;border:1px solid #f0abfc}
+.role-tag-mgmt{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe}
+.role-tag-disp{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.role-tag-fin{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
+
+/* 经营高管驾驶舱 (Management Cockpit) */
+.cockpit-hero{
+  background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+  color:#fff;
+  border-radius:var(--radius-md);
+  padding:20px 24px;
+  margin-bottom:18px;
+  box-shadow:0 4px 12px rgba(15,23,42,0.15);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px;
+}
+.cockpit-kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:14px;
+  margin-bottom:18px;
+}
+@media(max-width:1200px){
+  .cockpit-kpi-grid{grid-template-columns:repeat(3,1fr)}
+}
+.kpi-big-card{
+  background:#fff;
+  border:1px solid var(--border-color);
+  border-radius:var(--radius-md);
+  padding:16px 18px;
+  box-shadow:var(--shadow-sm);
+  position:relative;
+  overflow:hidden;
+}
+.kpi-big-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  background:var(--primary);
+}
+.kpi-big-card.green::before{background:var(--success)}
+.kpi-big-card.purple::before{background:#9333ea}
+.kpi-big-card.amber::before{background:var(--warning)}
+
+.bar-chart-wrap{
+  display:flex;
+  align-items:flex-end;
+  gap:16px;
+  height:140px;
+  padding:16px 8px 0;
+  border-bottom:1px solid var(--border-color);
+}
+.bar-col{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  height:100%;
+  justify-content:flex-end;
+  gap:6px;
+}
+.bar-fill-box{
+  width:100%;
+  max-width:44px;
+  border-radius:6px 6px 0 0;
+  background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 100%);
+  transition:height .3s ease;
+  position:relative;
+}
+.bar-fill-box:hover{
+  background:linear-gradient(180deg,#60a5fa 0%,#2563eb 100%);
+}
+.bar-fill-box span{
+  position:absolute;
+  top:-20px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:10.5px;
+  font-weight:700;
+  color:#1e293b;
+  white-space:nowrap;
+}
+.bar-label{font-size:11px;color:var(--text-muted);font-weight:500}
+
+/* 品类结算构成条 */
+.progress-stacked{
+  display:flex;
+  height:12px;
+  border-radius:6px;
+  overflow:hidden;
+  margin:12px 0 8px;
+  background:#e2e8f0;
+}
+.quota-bar-bg{
+  height:8px;
+  border-radius:4px;
+  background:#e2e8f0;
+  overflow:hidden;
+  margin-top:6px;
+}
+.quota-bar-val{
+  height:100%;
+  background:linear-gradient(90deg,#059669,#10b981);
+  border-radius:4px;
+}
+
+/* 权限矩阵表格 */
+.perm-check-cell{text-align:center;font-size:14px}
+.menu-role-badge{font-size:9.5px;padding:1px 5px;border-radius:3px;margin-left:auto}
+</style>
+</head>
+<body>
+
+<!-- OS Taskbar -->
+<div class="os-taskbar">
+  <div class="os-taskbar-dots">
+    <span class="os-dot close" title="关闭"></span>
+    <span class="os-dot min" title="最小化"></span>
+    <span class="os-dot max" title="最大化"></span>
+  </div>
+  <div class="os-taskbar-title">调度系统后台管理 — DispatchOne V2.4 生产版 · 系统应用</div>
+  <div class="os-taskbar-right" id="osTime"></div>
+</div>
+
+<!-- Desktop + Window -->
+<div class="os-desktop">
+<div class="os-window">
+
+<div class="top">
+  <div class="brand">
+    <span>DispatchOne</span>
+    <span class="brand-badge">V2.4 生产版</span>
+  </div>
+
+  <!-- 企业级 RBAC 角色切换选择器 -->
+  <div class="role-badge-box">
+    <span class="role-badge-icon" id="roleIcon">🎯</span>
+    <span class="small" style="font-weight:700;color:var(--text-muted)">系统运行角色:</span>
+    <select class="role-select" id="systemRoleSelect" onchange="handleSystemRoleChange(this.value)">
+      <option value="SUPER_ADMIN">👑 超级管理员 (Super Admin)</option>
+      <option value="MANAGEMENT">📊 经营管理层 (Management / 高管驾驶舱)</option>
+      <option value="DISPATCH_ADMIN" selected>🎯 调度管理员 (Dispatch Operations)</option>
+      <option value="FINANCE_ADMIN">💰 财务结算员 (Finance & 计提审计)</option>
+    </select>
+  </div>
+
+  <div class="top-pill" id="backendStatusPill" style="cursor:pointer" onclick="checkBackendHealth(true)" title="点击刷新后端API服务连接状态">
+    <span class="dot" id="backendStatusDot" style="background:#10b981"></span>
+    <span id="backendStatusText">中台核心服务 (FastAPI :8000) 正在连接...</span>
+  </div>
+  <div class="top-pill">
+    <span class="dot"></span>
+    <span id="topSyncStatus">顺心开单 Webhook 实时同步正常 (2秒前)</span>
+  </div>
+  <div class="top-pill">
+    <span>高德开放平台 LBS：配额 1,420/50,000次</span>
+  </div>
+
+  <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+    <div style="text-align:right">
+      <div id="currentUserTitle" style="font-size:12px;font-weight:700;color:var(--text-main)">王小美 (调度主管)</div>
+      <div id="currentUserDept" class="small" style="color:var(--text-muted)">干支线调度中心 · DISPATCH_ADMIN</div>
+    </div>
+    <div id="currentUserAvatar" style="width:32px;height:32px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:var(--shadow-sm)">美</div>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- 侧边导航 (支持 Super Admin, Management, Dispatch Admin, Finance Admin) -->
+<div class="side" id="sideMenu">
+  <!-- 👑 超管专区 -->
+  <div class="menu-group" data-role-group="SUPER_ADMIN">👑 超级管理与权限</div>
+  <a data-tab="user_rbac" data-role-group="SUPER_ADMIN">
+    <span>用户与权限矩阵</span>
+    <span class="tag" style="background:#a855f7;color:#fff">RBAC</span>
+  </a>
+  <a data-tab="sys_config" data-role-group="SUPER_ADMIN">
+    <span>系统配置与API</span>
+    <span class="tag" style="background:#6366f1;color:#fff">高德/接口</span>
+  </a>
+  <a data-tab="audit_log" data-role-group="SUPER_ADMIN">
+    <span>安全操作审计日志</span>
+    <span class="tag" style="background:#64748b;color:#fff">审计</span>
+  </a>
+
+  <!-- 📊 经营决策高管专区 -->
+  <div class="menu-group" data-role-group="MANAGEMENT">📊 经营决策层</div>
+  <a data-tab="mgmt_cockpit" data-role-group="MANAGEMENT">
+    <span>经营总控驾驶舱</span>
+    <span class="tag" style="background:#2563eb;color:#fff">核心KPI</span>
+  </a>
+  <a data-tab="leaderboard" data-role-group="MANAGEMENT">
+    <span>车队人效排行榜</span>
+    <span class="tag" style="background:#059669;color:#fff">TOP榜</span>
+  </a>
+
+  <!-- 🎯 调度作业专区 -->
+  <div class="menu-group" data-role-group="DISPATCH_ADMIN">🎯 业务调度工作台</div>
+  <a data-tab="kefu" class="active" data-role-group="DISPATCH_ADMIN">
+    <span>我的开单归组</span>
+    <span class="tag">18票</span>
+  </a>
+  <a data-tab="dispatch" data-role-group="DISPATCH_ADMIN">
+    <span>待调度池管理</span>
+    <span class="tag" style="background:#dc2626;color:#fff">删减端口</span>
+  </a>
+  <a data-tab="excel" data-role-group="DISPATCH_ADMIN">
+    <span>Excel 批量导入</span>
+    <span class="tag" style="background:#2563eb;color:#fff">新功能</span>
+  </a>
+  <a data-tab="strategy" data-role-group="DISPATCH_ADMIN">
+    <span>自动派工策略</span>
+  </a>
+  <a data-tab="binding" data-role-group="DISPATCH_ADMIN">
+    <span>固定主备关系</span>
+  </a>
+  <a data-tab="log" data-role-group="DISPATCH_ADMIN">
+    <span>自动派工日志</span>
+  </a>
+  <a data-tab="vehicle" data-role-group="DISPATCH_ADMIN">
+    <span>实时车辆位置</span>
+  </a>
+
+  <!-- 💰 财务结算专区 -->
+  <div class="menu-group" data-role-group="FINANCE_ADMIN">💰 财务核算中心</div>
+  <a data-tab="commission" data-role-group="FINANCE_ADMIN">
+    <span>司机计提统计</span>
+    <span class="tag" style="background:#059669;color:#fff">纸箱32/木架22</span>
+  </a>
+  <a data-tab="settlement_audit" data-role-group="FINANCE_ADMIN">
+    <span>对账单审核结算</span>
+    <span class="tag" style="background:#d97706;color:#fff">对账导出</span>
+  </a>
+
+  <div class="side-footer">
+    <b style="color:#e2e8f0;display:block;margin-bottom:4px">💡 当前角色能力说明</b>
+    <span id="roleFooterDesc">调度管理员：负责开单归组、待调度池删减维护、运单改约重新排班与路线推送。</span>
+  </div>
+</div>
+
+<!-- 主内容区 -->
+<div class="main">
+
+  <!-- [1] 我的开单 -->
+  <div id="view-kefu">
+    <div class="kpi">
+      <div class="card">
+        <div class="kpi-label">今日我开单</div>
+        <div class="kpi-value">18 <span style="font-size:14px;font-weight:500">票</span></div>
+        <div class="kpi-sub"><span class="badge ok">实时同步 18/18</span></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">待补地址 / 待派</div>
+        <div class="kpi-value" style="color:var(--warning)">3 <span style="font-size:14px;font-weight:500">组</span></div>
+        <div class="kpi-sub"><span class="small">共 8 票待处理</span></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">已推送司机</div>
+        <div class="kpi-value">10 <span style="font-size:14px;font-weight:500">票</span></div>
+        <div class="kpi-sub"><span class="badge info">5 组已下发APP</span></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">调度池待派</div>
+        <div class="kpi-value" id="kpiPoolCount" style="color:var(--primary)">4 <span style="font-size:14px;font-weight:500">票</span></div>
+        <div class="kpi-sub"><span class="badge warn">含1票异常退回待重排</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>我的今日开单批次 · 按发货人/客户归组</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="renderKefu()">刷新同步</button>
+          <button class="btn primary" onclick="switchTab('excel')">+ Excel表格批量导入</button>
+        </div>
+      </div>
+      <div class="note">
+        <b>【极简作业流】</b>：顺心开单数据 2 秒自动同步到此，系统自动按客户归组。补录地址/重量后，可点击<b>【确认并推送司机】</b>直达司机APP，或选择<b>【仅保存进调度池】</b>集中排班。
+      </div>
+      <div id="kefuGroups"></div>
+    </div>
+  </div>
+
+  <!-- [2] 待调度池管理 (需求1) -->
+  <div id="view-dispatch" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>任务调度池 · 删减端口与改期二次调度</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="input" style="width:200px" placeholder="搜运单号 / 客户 / 地址" id="poolSearch" oninput="filterPool()">
+          <button class="btn danger" onclick="batchRemovePool()">批量移出调度池</button>
+          <button class="btn primary" onclick="autoDispatchPool()">执行策略算路派工</button>
+        </div>
+      </div>
+      <div class="note">
+        <b>💡 调度池核心功能特性：</b><br>
+        1. <b>删减任务端口</b>：遇到提货异常、单号录错、货主临时退单时，调度员点击 <b>[删减/移出]</b> 即可彻底从池中剔除该单。<br>
+        2. <b>司机APP异常退回联动</b>：司机现场扫码不齐手动完结后，未提取单号自动回归此处，<b>按可提货日期排序</b>，并在司机首页醒目提示，避免重复调度！
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" id="checkAllPool" onclick="toggleCheckAllPool(this)"></th>
+            <th>可提货时间 (按日期排序)</th>
+            <th>运单号</th>
+            <th>发货人 / 客户</th>
+            <th>提货详细地址</th>
+            <th>包装品类 / 重量</th>
+            <th>来源与状态</th>
+            <th>异常原因 / 调度备注</th>
+            <th style="text-align:right">调度池操作端口</th>
+          </tr>
+        </thead>
+        <tbody id="poolTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- [3] Excel批量导入 (需求2) -->
+  <div id="view-excel" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>订单任务 Excel 表格导入</h2>
+        <button class="btn" onclick="downloadTemplate()">下载标准Excel导入模板.xlsx</button>
+      </div>
+      <div class="note">
+        <b>功能说明</b>：支持批量上传第三方发货清单与ERP订单。系统自动解析字段，并秒级调用高德地图API批量地理编码获取精准坐标，校验无误后一键导入调度池。
+      </div>
+      
+      <div style="border:2px dashed #cbd5e1;padding:32px 20px;text-align:center;margin:16px 0;background:#f8fafc;border-radius:var(--radius-md)">
+        <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:6px">点击上传文件 或 将 Excel / CSV 拖拽至此处</div>
+        <div class="small">支持 .xlsx, .xls, .csv 格式（单批次支持 1000 行），高德接口智能校验地址有效性</div>
+        <div style="margin-top:16px;display:flex;justify-content:center;gap:10px">
+          <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelUpload(event)">
+          <button class="btn primary" onclick="document.getElementById('excelFile').click()">选择本地 Excel 文件</button>
+          <button class="btn" onclick="simulatePresetExcel()">加载示例演示数据</button>
+        </div>
+      </div>
+
+      <div id="excelPreviewCard" class="card hidden" style="border:1px solid var(--primary-border);background:#fff">
+        <div class="card-header">
+          <h3>导入数据解析与高德编码结果 (共 <span id="excelRowCount" style="color:var(--primary)">0</span> 票)</h3>
+          <div style="display:flex;gap:8px">
+            <button class="btn ghost" onclick="clearExcelPreview()">取消</button>
+            <button class="btn primary" onclick="confirmImportToPool()">确认无误，全部导入待调度池</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>运单号</th><th>发货人</th><th>联系电话</th><th>提货地址</th><th>品类</th><th>重量(吨)</th><th>预约提货时间</th><th>收货目的地</th><th>高德地理编码校验</th>
+            </tr>
+          </thead>
+          <tbody id="excelPreviewTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- [4] 司机计提统计 (杨老师提出的算法落地) -->
+  <div id="view-commission" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-header">
+          <h2>客户/提货地址计提单价规则库</h2>
+          <button class="btn primary" onclick="openCommissionRuleModal()">+ 新增计提规则</button>
+        </div>
+        <div class="note">
+          <b>算法设计思路</b>：维护“客户/提货地址 + 包装品类 + 月度货量定位 -> 单吨计提价格”规则表。司机APP现场完成扫码销账时，系统按：<b>实际有效吨数 × 规则单价</b> 即刻计入司机提成。
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>提货地址 / 客户</th><th>包装品类</th><th>月出货量基准</th><th>司机提成单价</th><th>状态</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="ruleTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>当月司机提成看板 · 单吨结算汇总</h2>
+          <button class="btn" onclick="exportCommissionReport()">导出计提对账表</button>
+        </div>
+        <div class="note">数据来自司机扫码销账流水实时汇总，支持按司机月度对账发放。</div>
+        <table>
+          <thead>
+            <tr>
+              <th>司机姓名</th><th>车牌号</th><th>已提票数</th><th>提货总吨数</th><th>平均单价</th><th>应发提成总额</th><th>明细</th>
+            </tr>
+          </thead>
+          <tbody id="driverCommTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>司机提成结算流水 (司机APP扫码销账即时入账)</h2>
+        <span class="small">自动触发 · 无须人工计算</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>销账时间</th><th>运单号</th><th>执行司机</th><th>提货地址 / 客户</th><th>品类</th><th>提货重量</th><th>提成单价</th><th>本单提成收入</th><th>结算状态</th>
+          </tr>
+        </thead>
+        <tbody id="commDetailTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- [5] 派工策略 -->
+  <div id="view-strategy" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>自动派工策略配置列表</h2>
+        <button class="btn primary" onclick="openAdd()">+ 新增策略</button>
+      </div>
+      <table><thead><tr><th>优先级</th><th>策略名称</th><th>类型</th><th>模式</th><th>启用</th><th>命中数</th><th>操作</th></tr></thead><tbody id="strategyTbody"></tbody></table>
+      <div class="note">【策略模式】自动派 = 命中直接下推司机APP；仅推荐 = 需客服人工确认。推荐 P0 固定客户/地址使用自动派。</div>
+    </div>
+  </div>
+
+  <!-- [6] 固定关系 -->
+  <div id="view-binding" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>固定主备关系 · 客户与地址绑定司机</h2>
+        <button class="btn">批量导入绑定</button>
+      </div>
+      <table><thead><tr><th>类型</th><th>客户 / 提货地址</th><th>主选司机</th><th>备用司机</th><th>派工模式</th><th>服务时间</th><th>操作</th></tr></thead><tbody id="bindingTbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- [7] 派工日志 -->
+  <div id="view-log" class="hidden">
+    <div class="card">
+      <div class="card-header"><h2>系统自动派工日志流水</h2></div>
+      <table><thead><tr><th>派单时间</th><th>任务号</th><th>客户名称</th><th>命中策略</th><th>指派司机</th><th>执行结果</th></tr></thead><tbody id="logTbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- [8] 车辆状态 -->
+  <div id="view-vehicle" class="hidden">
+    <div class="card">
+      <div class="card-header"><h2>车辆实时分布与在途轨迹监控 (高德LBS监控中)</h2></div>
+      <div class="mapbox">🗺️ [高德地图服务] 实时车辆 GPS 轨迹上报监控 (每15秒更新)，API 调用状态正常</div>
+    </div>
+  </div>
+
+  <!-- [9] 📊 经营决策驾驶舱 (Management) -->
+  <div id="view-mgmt_cockpit" class="hidden">
+    <div class="cockpit-hero">
+      <div>
+        <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#94a3b8;font-weight:700">Executive Management Cockpit · 经营管理决策</div>
+        <h1 style="font-size:20px;font-weight:800;margin:4px 0 2px">DispatchOne 全域货量与单吨经营看板</h1>
+        <div style="font-size:12px;color:#cbd5e1">实时统计今日干线/支线吞吐吨位、司机计提成本与企业经营毛利</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2)" onclick="fetchManagementMetrics()">🔄 实时刷新大屏</button>
+        <button class="btn primary" onclick="exportManagementReport()">📊 导出高管简报</button>
+      </div>
+    </div>
+
+    <!-- 5大核心经营指标 -->
+    <div class="cockpit-kpi-grid">
+      <div class="kpi-big-card">
+        <div class="kpi-label">今日总吞吐吨位</div>
+        <div class="kpi-value" id="cockpitTonnage">148.65 <span style="font-size:13px;font-weight:500">吨</span></div>
+        <div class="kpi-sub"><span class="badge ok">环比昨日 +12.4%</span></div>
+      </div>
+      <div class="kpi-big-card green">
+        <div class="kpi-label">干支线总运费流水</div>
+        <div class="kpi-value" id="cockpitRevenue" style="color:var(--success)">¥ 58,420</div>
+        <div class="kpi-sub"><span class="badge ok">完成月度预算 104%</span></div>
+      </div>
+      <div class="kpi-big-card amber">
+        <div class="kpi-label">司机计提支出 (成本)</div>
+        <div class="kpi-value" id="cockpitPayout" style="color:var(--warning)">¥ 4,126.8</div>
+        <div class="kpi-sub"><span class="small">纸箱32/T · 木架22/T</span></div>
+      </div>
+      <div class="kpi-big-card purple">
+        <div class="kpi-label">调度中心经营毛利</div>
+        <div class="kpi-value" id="cockpitMargin" style="color:#9333ea">¥ 54,293.2</div>
+        <div class="kpi-sub"><span class="badge ok">毛利率 92.9%</span></div>
+      </div>
+      <div class="kpi-big-card">
+        <div class="kpi-label">准时履约率 (SLA)</div>
+        <div class="kpi-value" id="cockpitSla" style="color:var(--primary)">99.2%</div>
+        <div class="kpi-sub"><span class="badge info">车队满载率 88.5%</span></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <!-- 包装品类吨位分布与单吨计提明细 -->
+      <div class="card">
+        <div class="card-header">
+          <h2>各包装品类吨位结构与司机计提标准 (核心单吨算法)</h2>
+          <span class="small">按纸箱/木架差异化单吨计价</span>
+        </div>
+        <div class="progress-stacked">
+          <div style="width:56.6%;background:#2563eb" title="纸箱 56.6%"></div>
+          <div style="width:28.8%;background:#059669" title="木架 28.8%"></div>
+          <div style="width:11.1%;background:#d97706" title="托盘 11.1%"></div>
+          <div style="width:3.5%;background:#64748b" title="其他 3.5%"></div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>包装类别</th><th>今日吨位</th><th>单吨计提单价</th><th>计提支出</th><th>占比</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge info">纸箱包装 (Carton)</span></td>
+              <td><b>84.20 吨</b></td>
+              <td><b style="color:var(--primary)">¥ 32.00 / 吨</b></td>
+              <td>¥ 2,694.40</td>
+              <td>56.6%</td>
+            </tr>
+            <tr>
+              <td><span class="badge ok">木架包装 (Wood Frame)</span></td>
+              <td><b>42.80 吨</b></td>
+              <td><b style="color:var(--success)">¥ 22.00 / 吨</b></td>
+              <td>¥ 941.60</td>
+              <td>28.8%</td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">托盘整托 (Pallet)</span></td>
+              <td><b>16.50 吨</b></td>
+              <td><b style="color:var(--warning)">¥ 25.00 / 吨</b></td>
+              <td>¥ 412.50</td>
+              <td>11.1%</td>
+            </tr>
+            <tr>
+              <td><span class="badge gray">异形零担 (Other)</span></td>
+              <td><b>5.15 吨</b></td>
+              <td>¥ 15.20 / 吨</td>
+              <td>¥ 78.30</td>
+              <td>3.5%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 今日全天调度发车吞吐波峰图 -->
+      <div class="card">
+        <div class="card-header">
+          <h2>全天发货提运时段高峰分布 (小时吞吐走势)</h2>
+          <span class="badge info">08:00 - 18:00 实时监控</span>
+        </div>
+        <div class="bar-chart-wrap">
+          <div class="bar-col">
+            <div class="bar-fill-box" style="height:45%"><span>19.2T</span></div>
+            <div class="bar-label">08:00</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-fill-box" style="height:82%"><span>36.5T</span></div>
+            <div class="bar-label">10:00 (峰)</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-fill-box" style="height:60%"><span>28.1T</span></div>
+            <div class="bar-label">12:00</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-fill-box" style="height:95%;background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%)"><span style="color:#b45309">44.8T</span></div>
+            <div class="bar-label">14:00 (最高)</div>
+          </div>
+          <div class="bar-col">
+            <div class="bar-fill-box" style="height:48%"><span>20.0T</span></div>
+            <div class="bar-label">16:00</div>
+          </div>
+        </div>
+        <div style="margin-top:12px" class="small">
+          💡 <b>经营决策建议</b>：每日 14:00 达出货高峰 (44.8吨)，系统自动派工策略提前 30 分钟预锁定张强、李海等 4.2 米货车，保障 0 积压。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [10] 📊 车队人效排行榜 (Management) -->
+  <div id="view-leaderboard" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>司机作业与人效承运排行榜 (今日战报)</h2>
+        <div style="display:flex;gap:8px">
+          <span class="badge ok">在岗司机 12 人</span>
+          <button class="btn" onclick="renderLeaderboard()">刷新排名</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px">排名</th>
+            <th>司机姓名</th>
+            <th>车牌号 / 车型</th>
+            <th>今日提送吨位</th>
+            <th>提送点位数</th>
+            <th>计提创收 (元)</th>
+            <th>服务评分</th>
+            <th>作业状态</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- [11] 👑 用户与权限矩阵 RBAC (Super Admin) -->
+  <div id="view-user_rbac" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>系统管理员与组织架构管理 (RBAC 角色权限模型)</h2>
+        <button class="btn primary" onclick="openAddUserModal()">+ 新增管理人员账号</button>
+      </div>
+      <div class="note">
+        <b>💡 角色与权限分工说明：</b><br>
+        · <b>超级管理员 (Super Admin)</b>：最高权限，可配置租户、API密钥、全量审计与权限授予。<br>
+        · <b>经营管理层 (Management)</b>：查阅高管驾驶舱、全网运量毛利分析、车队人效排行，具备报表导出权限。<br>
+        · <b>调度管理员 (Dispatch Admin)</b>：负责开单归组、待调度池删减维护、Excel批量导入及司机路线指派。<br>
+        · <b>财务结算员 (Finance Admin)</b>：负责单吨提成核算（纸箱32/木架22）、结算账单审批与对账导出。
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>用户ID</th>
+            <th>账号 / 用户名</th>
+            <th>姓名</th>
+            <th>系统角色</th>
+            <th>所属部门</th>
+            <th>电子邮箱</th>
+            <th>账号状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="userRbacTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- 权限矩阵概览 -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">
+        <h2>系统功能权限分配矩阵 (Permission Matrix)</h2>
+        <span class="small">基于角色的访问控制 (RBAC)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>功能模块 / 操作权限</th>
+            <th style="text-align:center">👑 超级管理员</th>
+            <th style="text-align:center">📊 经营管理层</th>
+            <th style="text-align:center">🎯 调度管理员</th>
+            <th style="text-align:center">💰 财务结算员</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>经营驾驶舱与毛利大屏 (Cockpit)</b></td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">❌</td>
+            <td class="perm-check-cell">❌</td>
+          </tr>
+          <tr>
+            <td><b>开单归组与推送司机 (Kefu/Dispatch)</b></td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">只读</td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">❌</td>
+          </tr>
+          <tr>
+            <td><b>待调度池任务删减/退回 (Delete Order)</b></td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">❌</td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">❌</td>
+          </tr>
+          <tr>
+            <td><b>Excel 任务批量导入 (Batch Import)</b></td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">❌</td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">❌</td>
+          </tr>
+          <tr>
+            <td><b>司机单吨提成审计与导出 (Commission)</b></td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">汇总查看</td>
+            <td class="perm-check-cell">只读流水</td>
+            <td class="perm-check-cell">✅ 完全审批</td>
+          </tr>
+          <tr>
+            <td><b>高德LBS API密钥与系统设置 (Config)</b></td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">❌</td>
+            <td class="perm-check-cell">❌</td>
+            <td class="perm-check-cell">❌</td>
+          </tr>
+          <tr>
+            <td><b>全局安全操作审计日志 (Audit Logs)</b></td>
+            <td class="perm-check-cell">✅</td>
+            <td class="perm-check-cell">查看</td>
+            <td class="perm-check-cell">❌</td>
+            <td class="perm-check-cell">❌</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- [12] 👑 系统配置与API配置 (Super Admin) -->
+  <div id="view-sys_config" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>外部系统集成与 API 接口配置 (API & Integrations)</h2>
+        <button class="btn primary" onclick="saveSystemConfig()">保存系统参数配置</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="small" style="font-weight:700">高德开放平台 Web 服务 Key (LBS 经纬度与算路)</label>
+          <input class="input" id="cfgAmapApiKey" value="amap_sec_live_772839182390a" style="margin-top:4px">
+          <div style="margin-top:6px" class="small">
+            调用额度使用：<b>1,420 次</b> / 50,000 次 (月度配额)
+            <div class="quota-bar-bg"><div class="quota-bar-val" style="width:2.84%"></div></div>
+          </div>
+        </div>
+        <div>
+          <label class="small" style="font-weight:700">顺心开单 Webhook 接收端点状态</label>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+            <span class="switch on" id="cfgWebhookSwitch" onclick="this.classList.toggle('on')"><i></i></span>
+            <span class="small">实时秒级开单通知已开启 (端口: 8001/api/v1/orders/webhook)</span>
+          </div>
+          <div class="small" style="color:var(--text-muted);margin-top:6px">同步重试策略：指数退避，最大重试 5 次</div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border-color);margin:16px 0;padding-top:16px">
+        <h3 style="font-size:13px;font-weight:700;margin-bottom:12px">自动派工引擎核心运行参数</h3>
+        <div class="grid3">
+          <div>
+            <label class="small">调度算路轮询周期 (秒)</label>
+            <input class="input" type="number" id="cfgDispatchInterval" value="15" style="margin-top:4px">
+          </div>
+          <div>
+            <label class="small">就近推荐最大距离范围 (公里)</label>
+            <input class="input" type="number" id="cfgDispatchRadius" value="15.0" style="margin-top:4px">
+          </div>
+          <div>
+            <label class="small">车辆允许超载容差阈值 (%)</label>
+            <input class="input" type="number" id="cfgOverloadTolerance" value="5.0" style="margin-top:4px">
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border-color);margin:16px 0;padding-top:16px">
+        <h3 style="font-size:13px;font-weight:700;margin-bottom:12px">司机单吨计提基准价配置 (全系统默认)</h3>
+        <div class="grid2">
+          <div>
+            <label class="small">默认纸箱包装提成单价 (元/吨)</label>
+            <input class="input" type="number" id="cfgCartonRate" value="32.0" style="margin-top:4px">
+          </div>
+          <div>
+            <label class="small">默认木架包装提成单价 (元/吨)</label>
+            <input class="input" type="number" id="cfgWoodRate" value="22.0" style="margin-top:4px">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [13] 👑 全局安全审计日志 (Super Admin) -->
+  <div id="view-audit_log" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>系统操作与安全审计日志 (Audit Trails)</h2>
+        <div style="display:flex;gap:8px">
+          <input class="input" style="width:200px" placeholder="搜操作人员/动作类型" id="auditSearchInput" oninput="filterAuditLogs()">
+          <button class="btn" onclick="fetchAuditLogs()">刷新日志</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>日志编号</th>
+            <th>操作时间</th>
+            <th>操作账号 (人员)</th>
+            <th>身份角色</th>
+            <th>操作动作</th>
+            <th>详细操作描述</th>
+            <th>操作 IP</th>
+            <th>执行结果</th>
+          </tr>
+        </thead>
+        <tbody id="auditLogTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- [14] 💰 财务结算审核与对账 (Finance Admin) -->
+  <div id="view-settlement_audit" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>司机提成对账审核与批量核准 (Settlement Center)</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn success" onclick="batchApproveSettlement()">✅ 批量核准放款</button>
+          <button class="btn primary" onclick="exportSettlementExcel()">📥 导出结算对账单Excel</button>
+        </div>
+      </div>
+      <div class="note">
+        <b>💡 财务结算核对标准：</b>系统自动比对顺心实际销账重量与计提规则库。纸箱统一按 <b>¥ 32.00/吨</b> 结算，木架统一按 <b>¥ 22.00/吨</b> 结算。审核无误后点击核准入账。
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" checked></th>
+            <th>对账单号</th>
+            <th>司机姓名</th>
+            <th>运单号</th>
+            <th>发货客户</th>
+            <th>包装品类</th>
+            <th>计提重量</th>
+            <th>结算单价</th>
+            <th>提成应付金额</th>
+            <th>审核状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="settlementAuditTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- 弹窗 0: 新增管理员账号 (Super Admin) -->
+<div class="modal" id="addUserModal">
+  <div class="modal-box" style="width:480px">
+    <div class="modal-head">
+      <h2>新增系统管理员账号</h2>
+      <span style="cursor:pointer;font-weight:700" onclick="closeAddUserModal()">✕</span>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label class="small">登录账号名 (Username)</label>
+          <input class="input" id="newUsername" placeholder="如: dispatcher_chen">
+        </div>
+        <div>
+          <label class="small">真实姓名</label>
+          <input class="input" id="newRealName" placeholder="如: 陈志远">
+        </div>
+        <div>
+          <label class="small">系统角色 (Role)</label>
+          <select class="input" id="newUserRole">
+            <option value="DISPATCH_ADMIN">🎯 调度管理员 (Dispatch Admin)</option>
+            <option value="MANAGEMENT">📊 经营管理层 (Management)</option>
+            <option value="FINANCE_ADMIN">💰 财务结算员 (Finance Admin)</option>
+            <option value="SUPER_ADMIN">👑 超级管理员 (Super Admin)</option>
+          </select>
+        </div>
+        <div>
+          <label class="small">所属部门</label>
+          <input class="input" id="newDepartment" value="干支线调度中心">
+        </div>
+        <div>
+          <label class="small">电子邮箱</label>
+          <input class="input" id="newEmail" placeholder="chenzy@dispatchone.internal">
+        </div>
+      </div>
+      <div style="margin-top:18px;text-align:right;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" onclick="closeAddUserModal()">取消</button>
+        <button class="btn primary" onclick="submitCreateUser()">确认创建账号</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 1: 补录地址并派车 (截图2升级) -->
+<div class="modal" id="groupModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalTitle">补录地址并指派车辆</h2>
+      <span style="cursor:pointer;font-weight:700;color:var(--text-muted)" onclick="closeModal()">✕</span>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 弹窗 2: 新增策略 -->
+<div class="modal" id="addModal">
+  <div class="modal-box" style="width:520px">
+    <div class="modal-head">
+      <h2>新增派工策略</h2>
+      <span style="cursor:pointer;font-weight:700" onclick="closeAdd()">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="grid2">
+        <div><label class="small">策略名称</label><input class="input" value="客户固定-专属服务"></div>
+        <div><label class="small">策略类型</label><select class="input"><option>客户固定</option><option>地址固定</option><option>区域固定</option></select></div>
+      </div>
+      <div style="margin-top:12px">
+        <label class="small">派单模式：</label>
+        <label style="margin-right:12px"><input type="radio" checked> 自动派工</label>
+        <label><input type="radio"> 仅推荐人工核准</label>
+      </div>
+      <div style="margin-top:12px;display:flex;align-items:center;gap:8px">
+        <span class="switch on"><i></i></span>
+        <span class="small">固定司机请假/离线时自动转派备用司机</span>
+      </div>
+      <div style="margin-top:18px;text-align:right;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" onclick="closeAdd()">取消</button>
+        <button class="btn primary" onclick="closeAdd()">保存生效</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗 3: 新增计提规则 -->
+<div class="modal" id="ruleModal">
+  <div class="modal-box" style="width:500px">
+    <div class="modal-head">
+      <h2>新增客户 / 提货地址单吨计提规则</h2>
+      <span style="cursor:pointer;font-weight:700" onclick="closeRuleModal()">✕</span>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><label class="small">提货地址 / 客户名称</label><input class="input" id="r_name" placeholder="例如: 某某木架 或 张三物流"></div>
+        <div>
+          <label class="small">包装货物品类</label>
+          <select class="input" id="r_type">
+            <option value="纸箱">纸箱包装 (小件散单)</option>
+            <option value="木架">木架包装 (大件重货打架)</option>
+            <option value="托盘">托盘包装 (标准托盘板货)</option>
+            <option value="异形件">异形件 / 机器设备</option>
+          </select>
+        </div>
+        <div><label class="small">月出货量基准定位</label><input class="input" id="r_volume" placeholder="例如: 月3T (货量小) 或 月25T (货量大)"></div>
+        <div><label class="small">司机提成单价 (元/吨)</label><input class="input" type="number" id="r_price" placeholder="例如: 32 或 22"></div>
+      </div>
+      <div style="margin-top:18px;text-align:right;display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" onclick="closeRuleModal()">取消</button>
+        <button class="btn primary" onclick="saveRule()">保存规则并生效</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 🚀 全局后端 API 适配器与数据同步服务
+// ==========================================
+let API_BASE = (window.location.protocol.startsWith('http') && window.location.port) 
+  ? '' 
+  : 'http://127.0.0.1:8001';
+
+let isBackendConnected = false;
+
+async function checkBackendHealth(showMessage = false){
+  const dot = document.getElementById('backendStatusDot');
+  const text = document.getElementById('backendStatusText');
+  const candidateBases = API_BASE ? [API_BASE, 'http://127.0.0.1:8001', 'http://127.0.0.1:8000'] : ['', 'http://127.0.0.1:8001', 'http://127.0.0.1:8000'];
+  const uniqueBases = [...new Set(candidateBases)];
+
+  for(const base of uniqueBases){
+    try {
+      const res = await fetch(`${base}/api/v1/system/config`, { signal: AbortSignal.timeout(2000) });
+      if(res.ok){
+        API_BASE = base;
+        isBackendConnected = true;
+        const portDisplay = base ? (base.includes(':8001') ? ':8001' : ':8000') : (window.location.port ? ':'+window.location.port : ':8001');
+        if(dot) dot.style.background = '#10b981';
+        if(text) text.innerHTML = `<b style="color:#059669">🟢 核心中台在线</b> (FastAPI ${portDisplay} · 数据库实时持久化)`;
+        initAllDataFromBackend();
+        if(showMessage) alert(`✅ 成功连接至 DispatchOne 智能调度中台 (FastAPI ${portDisplay})！\n所有待调度池数据、计提规则与导入任务已全面同步本地数据库。`);
+        return true;
+      }
+    } catch (err) {
+      // try next candidate
+    }
+  }
+
+  isBackendConnected = false;
+  if(dot) dot.style.background = '#f59e0b';
+  if(text) text.innerHTML = '<span style="color:#d97706">🟡 单机演示模式</span> (后端未启动，点击重试)';
+  if(showMessage) alert('⚠️ 尚未检测到运行中的后端服务 (http://127.0.0.1:8001)。\n请在 backend 目录运行: python -m uvicorn main:app --port 8001\n页面现已自动降级为演示模式，功能正常可用。');
+  return false;
+}
+
+// 1. 开单归组基础数据
+let groups = [
+  {id:'G01', cust:'张三物流', phone:'138****1234', count:3, weight:'2.4吨', status:'待补地址', addr:'经三路15号 鑫苑广场', 
+   items:[{bill:'SXJD015', weight:'0.8吨', addr:'经三路15号 鑫苑广场'},{bill:'SXJD016', weight:'0.8吨', addr:'经三路15号 鑫苑广场'},{bill:'SXJD018', weight:'0.8吨', addr:'经三路15号 鑫苑广场'}]},
+  {id:'G02', cust:'某某木架', phone:'135****8899', count:2, weight:'1.6吨', status:'已自动填充', addr:'十八里河木材工业园B区', 
+   items:[{bill:'SXJD021', weight:'0.9吨', addr:'十八里河木材工业园B区'},{bill:'SXJD022', weight:'0.7吨', addr:'十八里河木材工业园B区'}]},
+  {id:'G03', cust:'裕达国贸', phone:'137****0001', count:1, weight:'0.8吨', status:'待补地址', addr:'(首次录入)', 
+   items:[{bill:'SXJD030', weight:'0.8吨', addr:'裕达国贸写字楼'}]}
+];
+
+function renderKefu(){
+  const container = document.getElementById('kefuGroups');
+  if(!container) return;
+  if(groups.length === 0){
+    container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);border:1px dashed var(--border-color);border-radius:6px">今日开单已全部处理派发或转入调度池</div>`;
+    return;
+  }
+  container.innerHTML = groups.map(g => `
+    <div style="border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px;margin:10px 0;background:#fff;transition:all .15s ease" onmouseover="this.style.boxShadow='var(--shadow-sm)'" onmouseout="this.style.boxShadow='none'">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <b style="font-size:13.5px;color:var(--text-main)">${g.cust}</b>
+          <span class="small" style="margin-left:8px">${g.phone}</span>
+          <span class="badge info" style="margin-left:8px">${g.count} 票</span>
+          <span class="badge gray" style="margin-left:4px">${g.weight}</span>
+        </div>
+        <span class="badge ${g.status==='待补地址'?'warn':'ok'}">${g.status}</span>
+      </div>
+      <div class="small" style="margin:8px 0;color:var(--text-muted)">
+        运单明细: <b style="color:var(--text-sub)">${g.items.map(i=>i.bill+' ('+i.weight+')').join(', ')}</b> | 提货地址: ${g.addr}
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn primary" onclick="openGroup('${g.id}')">补录地址并派车</button>
+        <button class="btn" onclick="saveDirectToPool('${g.id}')">直接存入调度池</button>
+      </div>
+    </div>`).join('');
+}
+renderKefu();
+
+// 2. 调度池数据 (需求1: 删减端口 + 提货异常单号退回 + 日期排序)
+let poolTasks = [
+  {id:'P101', date:'2026-10-16 09:00', bill:'SXJD015', cust:'张三物流', addr:'经三路15号 鑫苑广场', category:'纸箱', weight:0.8, source:'顺心同步', status:'待调度', reason:'正常待派', checked:false},
+  {id:'P102', date:'2026-10-16 10:30', bill:'SXJD016', cust:'张三物流', addr:'经三路15号 鑫苑广场', category:'纸箱', weight:0.8, source:'顺心同步', status:'待调度', reason:'正常待派', checked:false},
+  {id:'P103', date:'2026-10-17 08:30', bill:'SXJD018', cust:'张三物流', addr:'经三路15号 鑫苑广场', category:'纸箱', weight:0.8, source:'司机APP异常退回', status:'改期待派', reason:'司机扫码不齐退回: 仓库货未备齐，客户改约明日', checked:false},
+  {id:'P104', date:'2026-10-16 14:00', bill:'SXJD999', cust:'测试错误单', addr:'某未知作废地址', category:'杂货', weight:0.5, source:'人工录错', status:'待处理', reason:'单号有误 / 客户通知取消', checked:false}
+];
+
+function formatDisplayDate(dateStr){
+  if(!dateStr) return '待排期';
+  const d = new Date(dateStr);
+  if(isNaN(d.getTime())) return dateStr.replace('T', ' ').substring(0, 16);
+  const Y = d.getFullYear();
+  const M = String(d.getMonth()+1).padStart(2, '0');
+  const D = String(d.getDate()).padStart(2, '0');
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${Y}-${M}-${D} ${h}:${m}`;
+}
+
+async function fetchPoolFromBackend(){
+  if(!isBackendConnected) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/tasks?status=PENDING`);
+    if(res.ok){
+      const data = await res.json();
+      poolTasks = data.map(item => ({
+        id: item.id,
+        date: formatDisplayDate(item.available_pickup_time),
+        bill: item.waybill_no,
+        cust: item.shipper_name,
+        addr: item.pickup_address,
+        category: item.packaging_category || '纸箱',
+        weight: item.weight_tons,
+        source: item.source_type || '顺心同步',
+        status: item.status === 'PENDING' ? '待调度' : item.status,
+        reason: item.exception_reason || '正常待派',
+        checked: false
+      }));
+      renderPool();
+    }
+  } catch(e) {
+    console.warn('Fetch pool error:', e);
+  }
+}
+
+function renderPool(){
+  poolTasks.sort((a,b)=>a.date.localeCompare(b.date));
+  const kpiEl = document.getElementById('kpiPoolCount');
+  if(kpiEl) kpiEl.innerHTML = poolTasks.length + ' <span style="font-size:14px;font-weight:500">票</span>';
+  
+  const tbody = document.getElementById('poolTbody');
+  if(!tbody) return;
+  if(poolTasks.length === 0){
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted)">当前待调度池清空，无待派任务</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = poolTasks.map(t => `
+    <tr style="${t.source.includes('异常')?'background:#fef2f2':''}">
+      <td><input type="checkbox" ${t.checked?'checked':''} onchange="toggleCheckPool('${t.id}', this.checked)"></td>
+      <td><b style="color:var(--text-main)">${t.date}</b></td>
+      <td><span class="badge gray"><b>${t.bill}</b></span></td>
+      <td><b>${t.cust}</b></td>
+      <td><span class="small">${t.addr}</span></td>
+      <td>${t.category} / <b>${t.weight}吨</b></td>
+      <td><span class="badge ${t.source.includes('异常')?'err':t.status==='待调度'?'warn':'ok'}">${t.source}</span></td>
+      <td><span class="small" style="color:${t.source.includes('异常')?'var(--danger)':'var(--text-sub)'}">${t.reason}</span></td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn danger" style="padding:4px 8px;font-size:11px" onclick="removeSinglePool('${t.id}')">删减/移出</button>
+        <button class="btn" style="padding:4px 8px;font-size:11px" onclick="reschedulePool('${t.id}')">改提货期</button>
+        <button class="btn primary" style="padding:4px 8px;font-size:11px" onclick="dispatchSinglePool('${t.id}')">指派司机</button>
+      </td>
+    </tr>
+  `).join('');
+}
+renderPool();
+
+async function removeSinglePool(id){
+  const item = poolTasks.find(x=>x.id===id);
+  if(!item) return;
+  if(!confirm(`【确认删减】确定将运单 [${item.bill}] 从待调度池彻底剔除吗？\n该操作会移出该任务，不再推给任何司机。`)){
+    return;
+  }
+
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/tasks/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if(res.ok){
+        alert(`✅ ${data.message}`);
+        await fetchPoolFromBackend();
+        return;
+      } else {
+        alert(`❌ 删减失败: ${data.detail||'服务器异常'}`);
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  poolTasks = poolTasks.filter(x=>x.id!==id);
+  renderPool();
+  alert(`运单 [${item.bill}] 已从调度池删减剔除！`);
+}
+
+async function reschedulePool(id){
+  const item = poolTasks.find(x=>x.id===id);
+  if(!item) return;
+  const newDate = prompt(`修改 [${item.bill}] 可提货时间 (格式: YYYY-MM-DD HH:mm):`, item.date);
+  if(!newDate) return;
+
+  if(isBackendConnected){
+    try {
+      const isoTime = newDate.replace(' ', 'T') + ':00';
+      const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/tasks/${id}/reschedule`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ new_pickup_time: isoTime, reason: '调度员后台改约' })
+      });
+      const data = await res.json();
+      if(res.ok){
+        alert(`✅ ${data.message}`);
+        await fetchPoolFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  item.date = newDate;
+  item.reason = '调度员调整提货时间为: ' + newDate;
+  renderPool();
+  alert('提货时间更新成功，调度池已自动按新日期重新排序！');
+}
+
+async function dispatchSinglePool(id){
+  const item = poolTasks.find(x=>x.id===id);
+  if(!item) return;
+  const driver = prompt(`为运单 [${item.bill}] 直接指派司机:`, '王师傅 (豫A·88F21)');
+  if(!driver) return;
+
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/tasks/${id}/dispatch`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ driver_id: 'D01', driver_name: driver })
+      });
+      const data = await res.json();
+      if(res.ok){
+        alert(`✅ ${data.message}`);
+        await fetchPoolFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  poolTasks = poolTasks.filter(x=>x.id!==id);
+  renderPool();
+  alert(`运单 [${item.bill}] 已成功指派给 [${driver}]，已从调度池推送下发！`);
+}
+
+function toggleCheckPool(id, val){
+  const item = poolTasks.find(x=>x.id===id);
+  if(item) item.checked = val;
+}
+function toggleCheckAllPool(master){
+  poolTasks.forEach(t=>t.checked = master.checked);
+  renderPool();
+}
+
+async function batchRemovePool(){
+  const checked = poolTasks.filter(t=>t.checked);
+  if(checked.length === 0){ alert('请先勾选需要从调度池删减的任务！'); return; }
+  if(!confirm(`确定批量删减这 ${checked.length} 个任务吗？`)) return;
+
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/batch-remove`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ task_ids: checked.map(x=>x.id) })
+      });
+      const data = await res.json();
+      if(res.ok){
+        alert(`✅ ${data.message}`);
+        await fetchPoolFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  poolTasks = poolTasks.filter(t=>!t.checked);
+  renderPool();
+  alert(`成功批量剔除 ${checked.length} 个调度任务！`);
+}
+
+async function autoDispatchPool(){
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/dispatch-pool/auto-dispatch`, { method: 'POST' });
+      const data = await res.json();
+      if(res.ok){
+        alert(`🎯 自动策略算路执行完毕！\n${data.message}\n已根据固定客户关系与就近距离成功将任务分配给司机车队。`);
+        await fetchPoolFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+  alert('执行自动策略匹配：已根据固定客户/就近距离规则完成算路匹配！');
+}
+
+async function saveDirectToPool(gid){
+  const g = groups.find(x=>x.id===gid);
+  if(!g) return;
+
+  if(isBackendConnected){
+    try {
+      const payload = {
+        shipper_name: g.cust,
+        pickup_address: g.addr,
+        items: g.items.map(it => ({
+          bill: it.bill,
+          weight: parseFloat(it.weight.replace('吨','')) || 0.8,
+          category: '纸箱',
+          addr: it.addr || g.addr
+        })),
+        source_type: '开单归组存入'
+      };
+      const res = await fetch(`${API_BASE}/api/v1/orders/save-to-pool`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if(res.ok){
+        alert(`✅ ${data.message}`);
+        groups = groups.filter(x=>x.id!==gid);
+        renderKefu();
+        await fetchPoolFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  g.items.forEach(it=>{
+    poolTasks.push({
+      id: 'P' + Math.floor(Math.random()*900+100),
+      date: '2026-10-16 11:00',
+      bill: it.bill,
+      cust: g.cust,
+      addr: it.addr,
+      category: '纸箱',
+      weight: parseFloat(it.weight),
+      source: '人工转入调度池',
+      status: '待调度',
+      reason: '开单未派直接存入调度池',
+      checked: false
+    });
+  });
+  groups = groups.filter(x=>x.id!==gid);
+  renderKefu();
+  renderPool();
+  alert(`已将 [${g.cust}] 的 ${g.count} 票任务保存进待调度池！`);
+}
+
+// 3. Excel表格导入 (需求2)
+let excelData = [];
+
+function downloadTemplate(){
+  if(isBackendConnected){
+    window.open(`${API_BASE}/api/v1/orders/template`, '_blank');
+  } else {
+    alert('已生成并下载: 【DispatchOne_标准订单导入模板.xlsx】\n包含字段: 运单号、发货人、联系电话、提货地址、货物品类、重量(吨)、预约提货时间、收货人与地址');
+  }
+}
+
+function simulatePresetExcel(){
+  excelData = [
+    {bill:'SXEX801', cust:'某某木架', phone:'13900001111', addr:'十八里河木材工业园B区2号', category:'木架', weight:1.2, time:'2026-10-16 14:00', dest:'郑州东区建材城', amapStatus:'高德已编码 113.68,34.72'},
+    {bill:'SXEX802', cust:'某某木架', phone:'13900001111', addr:'十八里河木材工业园B区2号', category:'木架', weight:2.5, time:'2026-10-16 14:00', dest:'中牟仓储一号库', amapStatus:'高德已编码 113.68,34.72'},
+    {bill:'SXEX803', cust:'张三物流', phone:'13812345678', addr:'经三路15号 鑫苑广场', category:'纸箱', weight:0.9, time:'2026-10-16 15:30', dest:'花园路丹尼斯', amapStatus:'高德已编码 113.69,34.79'},
+    {bill:'SXEX804', cust:'大张超市', phone:'13677778888', addr:'师范学院东门大张超市', category:'食品日化', weight:0.2, time:'2026-10-16 16:00', dest:'洛阳转运中心', amapStatus:'高德已编码 113.62,34.75'}
+  ];
+  showExcelPreview();
+}
+
+async function handleExcelUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+
+  if(isBackendConnected){
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/orders/import-excel`, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if(res.ok){
+        alert(`✅ Excel 导入成功！\n${data.message}`);
+        await fetchPoolFromBackend();
+        switchTab('dispatch');
+        return;
+      } else {
+        alert(`❌ 导入解析错误: ${data.detail||'格式不符'}`);
+      }
+    } catch(err){
+      console.warn('Real upload failed, fallback to preview', err);
+    }
+  }
+
+  alert('成功读取文件: ' + file.name + '，正在通过高德API批量解析地址坐标...');
+  simulatePresetExcel();
+}
+
+function showExcelPreview(){
+  const rowCount = document.getElementById('excelRowCount');
+  if(rowCount) rowCount.textContent = excelData.length;
+  const tbody = document.getElementById('excelPreviewTbody');
+  if(!tbody) return;
+  tbody.innerHTML = excelData.map(d=>`
+    <tr>
+      <td><span class="badge gray"><b>${d.bill}</b></span></td><td><b>${d.cust}</b></td><td>${d.phone}</td><td>${d.addr}</td>
+      <td>${d.category}</td><td><b>${d.weight}吨</b></td><td>${d.time}</td><td>${d.dest}</td>
+      <td><span class="badge ok">${d.amapStatus}</span></td>
+    </tr>
+  `).join('');
+  document.getElementById('excelPreviewCard').classList.remove('hidden');
+}
+
+function clearExcelPreview(){
+  excelData = [];
+  document.getElementById('excelPreviewCard').classList.add('hidden');
+}
+
+async function confirmImportToPool(){
+  if(excelData.length === 0) return;
+
+  if(isBackendConnected){
+    try {
+      const payload = {
+        shipper_name: 'Excel批量客户',
+        pickup_address: excelData[0].addr,
+        items: excelData.map(d => ({
+          bill: d.bill,
+          weight: d.weight,
+          category: d.category,
+          addr: d.addr
+        })),
+        source_type: 'Excel导入'
+      };
+      const res = await fetch(`${API_BASE}/api/v1/orders/save-to-pool`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if(res.ok){
+        alert(`✅ 成功导入 ${excelData.length} 票订单到待调度池！已完成高德坐标匹配。`);
+        await fetchPoolFromBackend();
+        clearExcelPreview();
+        switchTab('dispatch');
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  excelData.forEach(d=>{
+    poolTasks.push({
+      id: 'P' + Math.floor(Math.random()*900+100),
+      date: d.time,
+      bill: d.bill,
+      cust: d.cust,
+      addr: d.addr,
+      category: d.category,
+      weight: d.weight,
+      source: 'Excel导入',
+      status: '待调度',
+      reason: '批量导入入池',
+      checked: false
+    });
+  });
+  renderPool();
+  alert(`成功导入 ${excelData.length} 票订单到待调度池！`);
+  clearExcelPreview();
+  switchTab('dispatch');
+}
+
+// 4. 计提算法规则与统计
+let commissionRules = [
+  {id:1, target:'张三物流 (经三路15号)', category:'纸箱包装', volume:'月出货量3T (小货量)', rate:32.0, active:true},
+  {id:2, target:'某某木架 (十八里河园区)', category:'木架包装', volume:'月出货量25T (大货量)', rate:22.0, active:true},
+  {id:3, target:'通达五金 (西四环)', category:'托盘包装', volume:'月出货量15T (中货量)', rate:25.0, active:true},
+  {id:4, target:'通用散单兜底', category:'混合品类', volume:'非固定散户', rate:28.0, active:true}
+];
+
+let commissionDetails = [
+  {time:'10:45:20', bill:'SXJD015', driver:'王师傅 豫A12345', target:'张三物流', category:'纸箱', weight:0.8, rate:32.0, total:25.6, status:'已入账'},
+  {time:'10:46:02', bill:'SXJD016', driver:'王师傅 豫A12345', target:'张三物流', category:'纸箱', weight:0.8, rate:32.0, total:25.6, status:'已入账'},
+  {time:'09:30:15', bill:'SXJD021', driver:'李师傅 豫A67890', target:'某某木架', category:'木架', weight:0.9, rate:22.0, total:19.8, status:'已入账'},
+  {time:'09:35:40', bill:'SXJD022', driver:'李师傅 豫A67890', target:'某某木架', category:'木架', weight:0.7, rate:22.0, total:15.4, status:'已入账'}
+];
+
+async function fetchCommissionFromBackend(){
+  if(!isBackendConnected) return;
+  try {
+    const resRules = await fetch(`${API_BASE}/api/v1/commission/rules`);
+    if(resRules.ok){
+      const data = await resRules.json();
+      commissionRules = data.map(r => ({
+        id: r.id,
+        target: r.target_name,
+        category: r.packaging_category,
+        volume: r.volume_tier || '标准量',
+        rate: r.rate_per_ton,
+        active: r.is_active
+      }));
+    }
+
+    const resLedger = await fetch(`${API_BASE}/api/v1/commission/ledger`);
+    if(resLedger.ok){
+      const ledgers = await resLedger.json();
+      if(ledgers && ledgers.length > 0){
+        commissionDetails = ledgers.map(l => ({
+          time: formatDisplayDate(l.settled_at).substring(11),
+          bill: l.waybill_no,
+          driver: l.driver_name,
+          target: l.shipper_name,
+          category: l.packaging_category,
+          weight: l.weight_tons,
+          rate: l.rate_per_ton,
+          total: l.total_commission,
+          status: l.status === 'SETTLED' ? '已入账' : '待结算'
+        }));
+      }
+    }
+    renderCommissionView();
+  } catch(e){
+    console.warn('Fetch commission error:', e);
+  }
+}
+
+function renderCommissionView(){
+  const ruleTbody = document.getElementById('ruleTbody');
+  if(ruleTbody){
+    ruleTbody.innerHTML = commissionRules.map(r=>`
+      <tr>
+        <td><b>${r.target}</b></td>
+        <td>${r.category}</td>
+        <td><span class="badge gray">${r.volume}</span></td>
+        <td><b style="color:var(--primary);font-size:13px">${r.rate.toFixed(2)} 元/吨</b></td>
+        <td><span class="badge ${r.active?'ok':'err'}">${r.active?'生效中':'停用'}</span></td>
+        <td><button class="btn" style="padding:3px 8px;font-size:11px" onclick="editRule(${r.id})">调整单价</button></td>
+      </tr>
+    `).join('');
+  }
+
+  const driverMap = {};
+  commissionDetails.forEach(d=>{
+    if(!driverMap[d.driver]){
+      driverMap[d.driver] = {driver:d.driver, count:0, weight:0, totalMoney:0};
+    }
+    driverMap[d.driver].count++;
+    driverMap[d.driver].weight += d.weight;
+    driverMap[d.driver].totalMoney += d.total;
+  });
+
+  const driverCommTbody = document.getElementById('driverCommTbody');
+  if(driverCommTbody){
+    driverCommTbody.innerHTML = Object.values(driverMap).map(dm=>`
+      <tr>
+        <td><b>${dm.driver.split(' ')[0]}</b></td>
+        <td><span class="badge gray">${dm.driver.split(' ')[1]||'豫A·88F21'}</span></td>
+        <td>${dm.count} 票</td>
+        <td><b>${dm.weight.toFixed(2)} 吨</b></td>
+        <td>${dm.weight>0 ? (dm.totalMoney/dm.weight).toFixed(1) : 0.0} 元/吨</td>
+        <td><b style="color:var(--success);font-size:13px">¥ ${dm.totalMoney.toFixed(2)}</b></td>
+        <td><button class="btn ghost" style="padding:3px 8px;font-size:11px" onclick="alert('查看 ${dm.driver} 的当月明细')">查看明细</button></td>
+      </tr>
+    `).join('');
+  }
+
+  const commDetailTbody = document.getElementById('commDetailTbody');
+  if(commDetailTbody){
+    commDetailTbody.innerHTML = commissionDetails.map(cd=>`
+      <tr>
+        <td>${cd.time}</td>
+        <td><span class="badge gray"><b>${cd.bill}</b></span></td>
+        <td><b>${cd.driver}</b></td>
+        <td>${cd.target}</td>
+        <td>${cd.category}</td>
+        <td>${cd.weight.toFixed(2)} 吨</td>
+        <td>${cd.rate.toFixed(2)} 元/吨</td>
+        <td><b style="color:var(--primary)">+¥ ${cd.total.toFixed(2)}</b></td>
+        <td><span class="badge ok">${cd.status}</span></td>
+      </tr>
+    `).join('');
+  }
+}
+renderCommissionView();
+
+function openCommissionRuleModal(){ document.getElementById('ruleModal').classList.add('show'); }
+function closeRuleModal(){ document.getElementById('ruleModal').classList.remove('show'); }
+
+async function saveRule(){
+  const name = document.getElementById('r_name').value.trim();
+  const type = document.getElementById('r_type').value;
+  const vol = document.getElementById('r_volume').value.trim();
+  const price = parseFloat(document.getElementById('r_price').value);
+  if(!name || isNaN(price)){ alert('请填写完整规则与提成单价！'); return; }
+
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/commission/rules`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          target_name: name,
+          packaging_category: type,
+          volume_tier: vol || '标准量',
+          rate_per_ton: price,
+          is_active: true
+        })
+      });
+      if(res.ok){
+        alert('✅ 新计提单价规则已成功录入数据库并立即生效！');
+        closeRuleModal();
+        await fetchCommissionFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  commissionRules.push({
+    id: Date.now(),
+    target: name,
+    category: type,
+    volume: vol || '标准量',
+    rate: price,
+    active: true
+  });
+  closeRuleModal();
+  renderCommissionView();
+  alert('新计提单价规则已生效！');
+}
+
+async function editRule(id){
+  const r = commissionRules.find(x=>x.id===id);
+  if(!r) return;
+  const np = prompt(`修改 [${r.target}] 的提成单价 (元/吨):`, r.rate);
+  if(np && !isNaN(parseFloat(np))){
+    const newPrice = parseFloat(np);
+    if(isBackendConnected){
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/commission/rules/${id}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ rate_per_ton: newPrice })
+        });
+        if(res.ok){
+          alert(`✅ [${r.target}] 单吨提成价格已更新为: ¥ ${newPrice}/吨！`);
+          await fetchCommissionFromBackend();
+          return;
+        }
+      } catch(err){
+        console.warn(err);
+      }
+    }
+    r.rate = newPrice;
+    renderCommissionView();
+    alert('单价已成功更新为: ' + r.rate + ' 元/吨');
+  }
+}
+
+function exportCommissionReport(){
+  alert('计提月度对账表导出完成: 【2026年10月_司机计提核算表.xlsx】\n可直接作为财务发放工资依据。');
+}
+
+// 5. 补录地址并派车弹窗 (截图2升级)
+function openGroup(id){
+  const g = groups.find(x=>x.id===id);
+  document.getElementById('modalTitle').textContent = `补录地址并派车 · ${g.cust}`;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="note" style="margin-top:0">
+      <b>[发货人，联动地址池匹配]</b> ➜ <b style="color:var(--primary)">${g.cust}</b> | ${g.phone} | ${g.count} 票 | ${g.weight}
+    </div>
+    <div class="grid2">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b>运单明细</b>
+          <span class="small" style="color:var(--danger)">*变更子单提货地址，可手动修改</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>运单号</th><th style="color:var(--danger);font-weight:700">重量(吨)</th><th>子单提货地址(可编辑)</th></tr>
+          </thead>
+          <tbody>
+            ${g.items.map((it, idx)=>`
+              <tr>
+                <td><b>${it.bill}</b></td>
+                <td>
+                  <input class="input" style="width:75px;padding:3px 6px;border-color:var(--danger)" value="${it.weight}" id="w_${idx}">
+                </td>
+                <td>
+                  <input class="input" style="padding:3px 6px" value="${it.addr}" id="a_${idx}">
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        
+        <div style="margin-top:12px">
+          <label class="small">全局默认提货地址 (高德联想 / 地图选点)</label>
+          <input class="input" value="${g.addr}" id="g_addr">
+        </div>
+
+        <div style="margin-top:10px" class="grid2">
+          <div>
+            <label class="small">提货厂区联系人 <span style="color:var(--text-muted)">(选填)</span></label>
+            <input class="input" value="张总" placeholder="选填联系人">
+          </div>
+          <div>
+            <label class="small">联系手机</label>
+            <input class="input" value="${g.phone}">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <b>直接指定推荐司机</b>
+        <div class="small" style="margin:2px 0 8px">匹配逻辑：距离最近 + 剩余载重充裕 + 当前空闲</div>
+        
+        <div class="driver-card sel" onclick="selectDriver(this)">
+          <div class="driver-avatar">王</div>
+          <div style="flex:1">
+            <b>王师傅 · 豫A12345 (4.2米厢货)</b><br>
+            <span class="small" style="color:var(--text-muted)">距提货点 1.2km · 当前空闲 · 剩余载重 4.2吨</span>
+          </div>
+          <span class="badge ok">系统首选</span>
+        </div>
+
+        <div class="driver-card" onclick="selectDriver(this)">
+          <div class="driver-avatar">李</div>
+          <div style="flex:1">
+            <b>李师傅 · 豫A67890 (4.2米高栏)</b><br>
+            <span class="small" style="color:var(--text-muted)">距提货点 2.8km · 当前空闲 · 剩余载重 3.8吨</span>
+          </div>
+        </div>
+
+        <div class="note" style="background:#fff">
+          <b>推送说明</b>：确认推送后，司机 APP 立即收到车次任务，执行：出车 ➜ 现场签到 ➜ 扫码销账。若暂不确定车次，可选择仅保存进调度池。
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:10px">
+          <button class="btn" style="flex:1;justify-content:center" onclick="saveOnlyToPool('${g.id}')">仅保存进调度池</button>
+          <button class="btn primary" style="flex:1;justify-content:center" onclick="confirmPushDriver('${g.id}')">确认并推送司机</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('groupModal').classList.add('show');
+}
+
+function selectDriver(el){
+  document.querySelectorAll('.driver-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function closeModal(){ document.getElementById('groupModal').classList.remove('show'); }
+
+function saveOnlyToPool(id){
+  saveDirectToPool(id);
+  closeModal();
+}
+function confirmPushDriver(id){
+  alert(`【推送成功】任务已推送给 [王师傅 豫A12345]！\n司机APP已响铃，任务进入出车执行流程。`);
+  groups = groups.filter(x=>x.id!==id);
+  renderKefu();
+  closeModal();
+}
+
+// 6. 策略与固定关系
+const strategies = [
+  {id:1, name:'客户固定-大客户直派', type:'客户固定', mode:'自动派', prio:'P0', enabled:true, hits:12},
+  {id:2, name:'地址固定-建材集散地', type:'地址固定', mode:'自动派', prio:'P0', enabled:true, hits:6},
+  {id:3, name:'区域固定-金水区片区', type:'区域固定', mode:'仅推荐', prio:'P1', enabled:true, hits:4},
+  {id:4, name:'就近派-3km智能推荐', type:'就近派', mode:'自动派', prio:'P2', enabled:true, hits:8},
+];
+function renderStrategy(){
+  document.getElementById('strategyTbody').innerHTML = strategies.map(s=>`
+    <tr>
+      <td><span class="badge ${s.prio==='P0'?'err':s.prio==='P1'?'warn':'info'}">${s.prio}</span></td>
+      <td><b>${s.name}</b></td>
+      <td>${s.type}</td>
+      <td><span class="badge ${s.mode==='自动派'?'ok':'gray'}">${s.mode}</span></td>
+      <td><span class="switch ${s.enabled?'on':''}" onclick="this.classList.toggle('on')"><i></i></span></td>
+      <td><b>${s.hits}</b> 单</td>
+      <td><button class="btn ghost" style="padding:2px 6px">编辑</button></td>
+    </tr>`).join('');
+}
+renderStrategy();
+
+const bindings = [
+  {cust:'张三物流', addr:'经三路15号 鑫苑广场', type:'客户固定', main:'王师傅', backup:'李师傅', auto:true, time:'08:00-18:00'},
+  {cust:'某某木架', addr:'十八里河木材园B区', type:'地址固定', main:'李师傅', backup:'赵师傅', auto:true, time:'全天服务'},
+];
+function renderBinding(){
+  document.getElementById('bindingTbody').innerHTML = bindings.map(b=>`
+    <tr>
+      <td><span class="badge info">${b.type}</span></td>
+      <td><b>${b.cust}</b><br><span class="small">${b.addr}</span></td>
+      <td><b style="color:var(--primary)">${b.main}</b></td>
+      <td>${b.backup}</td>
+      <td><span class="badge ${b.auto?'ok':'gray'}">${b.auto?'自动派':'仅推荐'}</span></td>
+      <td>${b.time}</td>
+      <td><button class="btn ghost" style="padding:2px 6px">编辑</button></td>
+    </tr>`).join('');
+}
+renderBinding();
+
+const logs = [
+  {time:'10:42:18', task:'T001', cust:'张三物流', strategy:'客户固定 (P0)', driver:'王师傅', result:'自动推送成功'},
+  {time:'10:40:05', task:'T002', cust:'某某木架', strategy:'地址固定 (P0)', driver:'李师傅', result:'自动推送成功'},
+  {time:'10:38:22', task:'T003', cust:'裕达国贸', strategy:'客户固定 (P0)', driver:'李师傅', result:'主离线转备用'},
+];
+function renderLog(){
+  document.getElementById('logTbody').innerHTML = logs.map(l=>`
+    <tr>
+      <td><span class="small">${l.time}</span></td>
+      <td><span class="badge gray"><b>${l.task}</b></span></td>
+      <td><b>${l.cust}</b></td>
+      <td>${l.strategy}</td>
+      <td><b>${l.driver}</b></td>
+      <td><span class="badge ok">${l.result}</span></td>
+    </tr>
+  `).join('');
+}
+renderLog();
+
+function openAdd(){ document.getElementById('addModal').classList.add('show'); }
+function closeAdd(){ document.getElementById('addModal').classList.remove('show'); }
+
+// ==========================================
+// 👑 企业级 RBAC 角色与多权限控制系统
+// ==========================================
+const ROLE_PROFILES = {
+  SUPER_ADMIN: {
+    icon: '👑',
+    name: '系统超级管理员 (root)',
+    dept: '信息技术部 · 全局权限',
+    avatar: '超',
+    color: '#a855f7',
+    defaultTab: 'user_rbac',
+    desc: '超级管理员：拥有系统最高权限，负责多租户配置、账号权限矩阵分配、API密钥与安全审计。'
+  },
+  MANAGEMENT: {
+    icon: '📊',
+    name: '赵明理 (运营总监)',
+    dept: '总经办决策层 · 经营管理',
+    avatar: '赵',
+    color: '#2563eb',
+    defaultTab: 'mgmt_cockpit',
+    desc: '经营管理层：查阅高管驾驶舱、全网运量毛利分析、车队人效排行，具备经营月报导出权限。'
+  },
+  DISPATCH_ADMIN: {
+    icon: '🎯',
+    name: '王小美 (调度主管)',
+    dept: '干支线调度中心 · 调度作业',
+    avatar: '美',
+    color: '#dc2626',
+    defaultTab: 'kefu',
+    desc: '调度管理员：负责顺心开单归组、待调度池删减维护、运单改约重新排班与LBS路线指派。'
+  },
+  FINANCE_ADMIN: {
+    icon: '💰',
+    name: '李雅琴 (财务经理)',
+    dept: '财务结算中心 · 提成核算',
+    avatar: '李',
+    color: '#059669',
+    defaultTab: 'commission',
+    desc: '财务结算员：负责司机单吨提成（纸箱32/木架22）计提核算、结算对账单审核与导出放款。'
+  }
+};
+
+let currentSystemRole = 'DISPATCH_ADMIN';
+
+function handleSystemRoleChange(role){
+  currentSystemRole = role;
+  const prof = ROLE_PROFILES[role] || ROLE_PROFILES.DISPATCH_ADMIN;
+
+  document.getElementById('roleIcon').textContent = prof.icon;
+  document.getElementById('currentUserTitle').textContent = prof.name;
+  document.getElementById('currentUserDept').textContent = prof.dept;
+  const av = document.getElementById('currentUserAvatar');
+  av.textContent = prof.avatar;
+  av.style.background = prof.color;
+  document.getElementById('roleFooterDesc').textContent = prof.desc;
+
+  // 侧边栏高亮与权限过滤 (视觉引导)
+  document.querySelectorAll('#sideMenu a').forEach(a=>{
+    const group = a.dataset.roleGroup;
+    if(group === role || role === 'SUPER_ADMIN'){
+      a.style.opacity = '1';
+      a.style.filter = 'none';
+    } else {
+      a.style.opacity = '0.65';
+    }
+  });
+
+  // 自动切换到该角色的首选工作区
+  switchTab(prof.defaultTab);
+}
+
+// 1. RBAC 用户列表
+let rbacUsers = [
+  {id:'USR-001', username:'superadmin', name:'系统超级管理员', role:'SUPER_ADMIN', roleName:'超级管理员', dept:'信息技术部', email:'root@dispatchone.internal', status:'ACTIVE'},
+  {id:'USR-002', username:'manager_zhao', name:'赵明理 (运营总监)', role:'MANAGEMENT', roleName:'经营管理层', dept:'总经办', email:'zhaoml@dispatchone.internal', status:'ACTIVE'},
+  {id:'USR-003', username:'dispatcher_wang', name:'王小美 (调度主管)', role:'DISPATCH_ADMIN', roleName:'调度管理员', dept:'干支线调度中心', email:'wangxm@dispatchone.internal', status:'ACTIVE'},
+  {id:'USR-004', username:'finance_li', name:'李雅琴 (财务经理)', role:'FINANCE_ADMIN', roleName:'财务结算员', dept:'财务核算中心', email:'liyaqin@dispatchone.internal', status:'ACTIVE'}
+];
+
+function renderUserRbac(){
+  const roleBadges = {
+    SUPER_ADMIN: '<span class="badge role-tag-super">👑 超级管理员</span>',
+    MANAGEMENT: '<span class="badge role-tag-mgmt">📊 经营管理层</span>',
+    DISPATCH_ADMIN: '<span class="badge role-tag-disp">🎯 调度管理员</span>',
+    FINANCE_ADMIN: '<span class="badge role-tag-fin">💰 财务结算员</span>'
+  };
+  document.getElementById('userRbacTbody').innerHTML = rbacUsers.map(u=>`
+    <tr>
+      <td><span class="badge gray"><b>${u.id}</b></span></td>
+      <td><b>${u.username}</b></td>
+      <td>${u.name}</td>
+      <td>${roleBadges[u.role]||u.role}</td>
+      <td>${u.dept}</td>
+      <td class="small" style="color:var(--text-muted)">${u.email}</td>
+      <td><span class="badge ok">正常启用</span></td>
+      <td>
+        <button class="btn ghost" style="padding:2px 6px" onclick="alert('用户权限已处于激活状态')">授权</button>
+      </td>
+    </tr>
+  `).join('');
+}
+renderUserRbac();
+
+function openAddUserModal(){ document.getElementById('addUserModal').classList.add('show'); }
+function closeAddUserModal(){ document.getElementById('addUserModal').classList.remove('show'); }
+
+async function fetchUsersFromBackend(){
+  if(!isBackendConnected) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/system/users`);
+    if(res.ok){
+      const json = await res.json();
+      if(json.data && json.data.length > 0){
+        rbacUsers = json.data.map(u => ({
+          id: u.id,
+          username: u.username,
+          name: u.real_name,
+          role: u.role,
+          roleName: u.role_name,
+          dept: u.department,
+          email: u.email,
+          status: u.status
+        }));
+        renderUserRbac();
+      }
+    }
+  } catch(e){
+    console.warn('Fetch users error:', e);
+  }
+}
+
+async function submitCreateUser(){
+  const un = document.getElementById('newUsername').value.trim();
+  const rn = document.getElementById('newRealName').value.trim();
+  const ro = document.getElementById('newUserRole').value;
+  const de = document.getElementById('newDepartment').value.trim();
+  const em = document.getElementById('newEmail').value.trim();
+
+  if(!un || !rn){ alert('请填写用户名与真实姓名！'); return; }
+
+  const roleNames = {SUPER_ADMIN:'超级管理员', MANAGEMENT:'经营管理层', DISPATCH_ADMIN:'调度管理员', FINANCE_ADMIN:'财务结算员'};
+  const newU = {
+    id: `USR-00${rbacUsers.length+1}`,
+    username: un,
+    name: rn,
+    role: ro,
+    roleName: roleNames[ro]||ro,
+    dept: de || '干支线调度中心',
+    email: em || `${un}@dispatchone.internal`,
+    status: 'ACTIVE'
+  };
+
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/system/users`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          username: un,
+          real_name: rn,
+          role: ro,
+          department: de || '干支线调度中心',
+          email: em || `${un}@dispatchone.internal`
+        })
+      });
+      if(res.ok){
+        alert(`✅ 成功在系统中创建管理账号: ${un} (${rn}) - 角色: ${newU.roleName}`);
+        closeAddUserModal();
+        await fetchUsersFromBackend();
+        await fetchAuditLogsFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  rbacUsers.push(newU);
+  renderUserRbac();
+  closeAddUserModal();
+  alert(`成功创建管理账号: ${un} (${rn}) - 角色: ${newU.roleName}`);
+}
+
+// 2. 车队排行榜 (Management)
+const fleetLeaderboardData = [
+  {rank:1, name:'张强', plate:'豫A·88F21 (4.2米)', tonnage:24.8, stops:14, payout:742.4, rating:'4.98 ★', status:'在途运输'},
+  {rank:2, name:'李海', plate:'豫A·55K90 (4.2米)', tonnage:21.2, stops:11, payout:586.4, rating:'4.95 ★', status:'回程中'},
+  {rank:3, name:'王建国', plate:'豫A·33D76 (6.8米)', tonnage:18.6, stops:9, payout:512.0, rating:'4.92 ★', status:'提货中'},
+  {rank:4, name:'赵志敏', plate:'豫A·91E44 (4.2米)', tonnage:15.4, stops:8, payout:428.8, rating:'4.90 ★', status:'装车中'}
+];
+
+function renderLeaderboard(){
+  const tb = document.getElementById('leaderboardTbody');
+  if(!tb) return;
+  tb.innerHTML = fleetLeaderboardData.map(d=>`
+    <tr>
+      <td><span class="badge ${d.rank===1?'ok':d.rank===2?'info':'gray'}" style="font-size:12px;font-weight:800">#0${d.rank}</span></td>
+      <td><b>${d.name}</b></td>
+      <td><span class="small">${d.plate}</span></td>
+      <td><b style="color:var(--primary)">${d.tonnage} 吨</b></td>
+      <td>${d.stops} 个点位</td>
+      <td><b style="color:var(--success)">¥ ${d.payout.toFixed(2)}</b></td>
+      <td><span style="color:#d97706;font-weight:700">${d.rating}</span></td>
+      <td><span class="badge ok">${d.status}</span></td>
+    </tr>
+  `).join('');
+}
+renderLeaderboard();
+
+// 3. 全局审计日志 (Super Admin)
+let auditLogs = [
+  {id:'LOG-1001', time:'10:48:12', user:'superadmin (超级管理员)', role:'SUPER_ADMIN', action:'UPDATE_CONFIG', detail:'配置高德地图 API Key 与自动派工频次 (15秒)', ip:'192.168.1.102', result:'SUCCESS'},
+  {id:'LOG-1002', time:'10:35:05', user:'dispatcher_wang (王小美)', role:'DISPATCH_ADMIN', action:'DELETE_POOL_ORDER', detail:'待调度池删减废单: SXJD025 (超载错发)', ip:'192.168.1.145', result:'SUCCESS'},
+  {id:'LOG-1003', time:'10:18:40', user:'finance_li (李雅琴)', role:'FINANCE_ADMIN', action:'APPROVE_PAYOUT', detail:'审核通过司机张强纸箱运费提成结算单 (¥ 742.40)', ip:'192.168.1.88', result:'SUCCESS'},
+  {id:'LOG-1004', time:'09:42:19', user:'superadmin (超级管理员)', role:'SUPER_ADMIN', action:'CREATE_USER', detail:'创建经营管理层账号: manager_zhao (运营总监)', ip:'192.168.1.102', result:'SUCCESS'}
+];
+
+async function fetchAuditLogsFromBackend(){
+  if(!isBackendConnected) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/system/audit-logs?limit=30`);
+    if(res.ok){
+      const json = await res.json();
+      if(json.data && json.data.length > 0){
+        auditLogs = json.data.map(l => ({
+          id: l.id,
+          time: l.timestamp ? l.timestamp.substring(11) : '刚刚',
+          user: l.operator,
+          role: l.role,
+          action: l.action,
+          detail: l.detail,
+          ip: l.ip,
+          result: l.status
+        }));
+        renderAuditLogs();
+      }
+    }
+  } catch(e){
+    console.warn('Fetch audit logs error:', e);
+  }
+}
+
+function renderAuditLogs(list){
+  const items = list || auditLogs;
+  const tb = document.getElementById('auditLogTbody');
+  if(!tb) return;
+  tb.innerHTML = items.map(l=>`
+    <tr>
+      <td><span class="small" style="font-family:monospace">${l.id}</span></td>
+      <td><span class="small">${l.time}</span></td>
+      <td><b>${l.user}</b></td>
+      <td><span class="badge gray">${l.role}</span></td>
+      <td><span class="badge info">${l.action}</span></td>
+      <td>${l.detail}</td>
+      <td class="small" style="font-family:monospace">${l.ip}</td>
+      <td><span class="badge ok">${l.result}</span></td>
+    </tr>
+  `).join('');
+}
+renderAuditLogs();
+
+function filterAuditLogs(){
+  const q = document.getElementById('auditSearchInput').value.toLowerCase();
+  const f = auditLogs.filter(x=>x.user.toLowerCase().includes(q) || x.action.toLowerCase().includes(q) || x.detail.toLowerCase().includes(q));
+  renderAuditLogs(f);
+}
+
+async function fetchAuditLogs(){
+  if(isBackendConnected){
+    await fetchAuditLogsFromBackend();
+    alert('✅ 安全操作审计日志已从系统服务端同步更新！');
+  } else {
+    renderAuditLogs();
+    alert('安全审计日志已同步更新！');
+  }
+}
+
+// 4. 财务对账与核准结算 (Finance Admin)
+let settlementItems = [
+  {no:'SET-20261017-01', driver:'张强', bill:'SXJD001', cust:'张三物流', cat:'纸箱', weight:2.5, rate:32.0, payout:80.00, status:'PENDING'},
+  {no:'SET-20261017-02', driver:'张强', bill:'SXJD002', cust:'张三物流', cat:'纸箱', weight:3.2, rate:32.0, payout:102.40, status:'PENDING'},
+  {no:'SET-20261017-03', driver:'李海', bill:'SXJD008', cust:'某某木架', cat:'木架', weight:4.0, rate:22.0, payout:88.00, status:'PENDING'},
+  {no:'SET-20261017-04', driver:'李海', bill:'SXJD010', cust:'某某木架', cat:'木架', weight:5.5, rate:22.0, payout:121.00, status:'PENDING'},
+  {no:'SET-20261017-05', driver:'王建国', bill:'SXJD015', cust:'通达五金', cat:'托盘', weight:6.0, rate:25.0, payout:150.00, status:'SETTLED'}
+];
+
+async function fetchSettlementFromBackend(){
+  if(!isBackendConnected) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/system/settlement`);
+    if(res.ok){
+      const json = await res.json();
+      if(json.data && json.data.length > 0){
+        settlementItems = json.data;
+        renderSettlementAudit();
+      }
+    }
+  } catch(e){
+    console.warn('Fetch settlement error:', e);
+  }
+}
+
+function renderSettlementAudit(){
+  const tb = document.getElementById('settlementAuditTbody');
+  if(!tb) return;
+  tb.innerHTML = settlementItems.map(s=>`
+    <tr>
+      <td><input type="checkbox" ${s.status==='PENDING'?'checked':''}></td>
+      <td><span class="small" style="font-family:monospace">${s.no}</span></td>
+      <td><b>${s.driver}</b></td>
+      <td><span class="badge gray"><b>${s.bill}</b></span></td>
+      <td>${s.cust}</td>
+      <td><span class="badge ${s.cat==='纸箱'?'info':s.cat==='木架'?'ok':'warn'}">${s.cat}</span></td>
+      <td><b>${s.weight} 吨</b></td>
+      <td>¥ ${Number(s.rate).toFixed(2)}/T</td>
+      <td><b style="color:var(--success)">¥ ${Number(s.payout).toFixed(2)}</b></td>
+      <td><span class="badge ${s.status==='SETTLED'?'ok':'warn'}">${s.status==='SETTLED'?'已核准入账':'待财务核准'}</span></td>
+      <td>
+        <button class="btn ghost" style="padding:2px 6px" onclick="approveSingle('${s.no}')">${s.status==='SETTLED'?'重审':'核准'}</button>
+      </td>
+    </tr>
+  `).join('');
+}
+renderSettlementAudit();
+
+async function approveSingle(no){
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/system/settlement/${no}/approve`, { method: 'POST' });
+      if(res.ok){
+        await fetchSettlementFromBackend();
+        await fetchAuditLogsFromBackend();
+        alert(`✅ 对账单 [${no}] 状态已在系统中更新入账！`);
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  const item = settlementItems.find(x=>x.no===no);
+  if(item){
+    item.status = item.status === 'SETTLED' ? 'PENDING' : 'SETTLED';
+    renderSettlementAudit();
+    alert(`对账单 [${no}] 司机提成已核准入账！`);
+  }
+}
+
+async function batchApproveSettlement(){
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/system/settlement/batch-approve`, { method: 'POST' });
+      const json = await res.json();
+      if(res.ok){
+        alert(`✅ ${json.message}`);
+        await fetchSettlementFromBackend();
+        await fetchAuditLogsFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  settlementItems.forEach(x=>x.status='SETTLED');
+  renderSettlementAudit();
+  alert('已完成批量财务核准！所有勾选的司机单吨提成已正式入账。');
+}
+
+function exportSettlementExcel(){
+  alert('对账导出成功：【2026年10月17日_干支线司机单吨提成结算表.xlsx】\n已生成正式付款凭证文件。');
+}
+
+async function saveSystemConfig(){
+  const k = document.getElementById('cfgAmapApiKey').value.trim();
+  const c = parseFloat(document.getElementById('cfgCartonRate').value);
+  const w = parseFloat(document.getElementById('cfgWoodRate').value);
+
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/system/config`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          amap_api_key: k,
+          default_carton_rate: c,
+          default_wood_rate: w
+        })
+      });
+      if(res.ok){
+        alert(`✅ 系统参数配置已永久同步至服务端！\n· 高德Key已锁定: ${k.substring(0,12)}...\n· 纸箱提成基准: ¥ ${c}/吨\n· 木架提成基准: ¥ ${w}/吨`);
+        await fetchAuditLogsFromBackend();
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  alert(`系统参数配置已保存生效！\n· 高德Key已锁定: ${k.substring(0,12)}...\n· 纸箱提成基准: ¥ ${c}/吨\n· 木架提成基准: ¥ ${w}/吨`);
+}
+
+async function fetchManagementMetrics(){
+  if(isBackendConnected){
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/system/management/metrics`);
+      if(res.ok){
+        const json = await res.json();
+        const kpi = json.data.kpi_overview;
+        const tEl = document.getElementById('cockpitTonnage');
+        const rEl = document.getElementById('cockpitRevenue');
+        const pEl = document.getElementById('cockpitPayout');
+        const mEl = document.getElementById('cockpitMargin');
+        const sEl = document.getElementById('cockpitSla');
+        if(tEl) tEl.innerHTML = `${kpi.total_tonnage} <span style="font-size:13px;font-weight:500">吨</span>`;
+        if(rEl) rEl.textContent = `¥ ${kpi.gross_revenue.toLocaleString()}`;
+        if(pEl) pEl.textContent = `¥ ${kpi.driver_payout_cost.toLocaleString()}`;
+        if(mEl) mEl.textContent = `¥ ${kpi.net_operating_margin.toLocaleString()}`;
+        if(sEl) sEl.textContent = `${kpi.sla_ontime_rate_pct}%`;
+        alert(`📊 高管驾驶舱经营指标已同步中台最新数据！\n今日总吞吐: ${kpi.total_tonnage} 吨 | 运营毛利: ¥ ${kpi.net_operating_margin.toLocaleString()} (${kpi.margin_rate_pct}%)`);
+        return;
+      }
+    } catch(err){
+      console.warn(err);
+    }
+  }
+
+  alert('高管驾驶舱数据已刷新！\n今日总吞吐: 148.65 吨 | 运营毛利: ¥ 54,293.20 (92.9%)');
+}
+
+function exportManagementReport(){
+  alert('已导出经营决策汇报简报: 【DispatchOne_2026年10月运营管理汇报.pdf】');
+}
+
+// 统一数据初始化
+async function initAllDataFromBackend(){
+  await Promise.allSettled([
+    fetchPoolFromBackend(),
+    fetchCommissionFromBackend(),
+    fetchUsersFromBackend(),
+    fetchAuditLogsFromBackend(),
+    fetchSettlementFromBackend()
+  ]);
+}
+
+// 切换Tab
+function switchTab(tab){
+  document.querySelectorAll('.side a').forEach(x=>x.classList.remove('active'));
+  const targetLink = document.querySelector(`.side a[data-tab=${tab}]`);
+  if(targetLink) targetLink.classList.add('active');
+  document.querySelectorAll('[id^=view-]').forEach(v=>v.classList.add('hidden'));
+  const targetView = document.getElementById('view-'+tab);
+  if(targetView) targetView.classList.remove('hidden');
+
+  // 切至对应Tab时动态拉取最新数据
+  if(tab === 'dispatch') fetchPoolFromBackend();
+  if(tab === 'commission') fetchCommissionFromBackend();
+  if(tab === 'user_rbac') fetchUsersFromBackend();
+  if(tab === 'audit_log') fetchAuditLogsFromBackend();
+  if(tab === 'settlement_audit') fetchSettlementFromBackend();
+}
+
+document.querySelectorAll('.side a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    switchTab(a.dataset.tab);
+  });
+});
+
+// OS Clock
+function updateOsClock(){
+  const now = new Date();
+  const el = document.getElementById('osTime');
+  if(el){
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    el.textContent = `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${hh}:${mm}`;
+  }
+}
+updateOsClock();
+setInterval(updateOsClock, 30000);
+
+// 页面加载即检测后端连接
+setTimeout(() => checkBackendHealth(false), 500);
+</script>
+</div><!-- /os-window -->
+</div><!-- /os-desktop -->
+</body>
+</html>
